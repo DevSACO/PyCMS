@@ -14,6 +14,7 @@ from core.hooks import hooks
 from core.db import engine, Base
 from core.logger import setup_logging, get_logger
 from core.setup import ensure_directories_exist # Importamos la nueva función
+from core.install import init_installer, install_router
 
 # Configuramos el logging antes de hacer cualquier otra cosa
 setup_logging()
@@ -29,6 +30,8 @@ async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     logger.info(_("db_ready"))
+
+    await init_installer()
 
     await theme_manager.load_active_theme_from_db()
     plugin_manager.activate_all()
@@ -79,6 +82,9 @@ app.include_router(auth_router)
 app.include_router(admin_router)
 app.mount("/themes", StaticFiles(directory=str(THEMES_DIR)), name="themes")
 
+app.include_router(install_router)
+app.include_router(auth_router)
+app.include_router(admin_router)
 # Definimos una ruta que capture cualquier path, ej: midominio.com/mi-primer-post
 # Usamos {slug:path} para que también capture URLs con subniveles (ej: /categoria/mi-post)
 @app.get("/{slug:path}")

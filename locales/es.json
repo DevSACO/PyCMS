@@ -95,5 +95,21 @@
     "builder_contact_name": "Tu nombre",
     "builder_contact_email": "tu@correo.com",
     "builder_contact_message": "Escribe tu mensaje...",
-    "builder_contact_send": "Enviar mensaje"
+    "builder_contact_send": "Enviar mensaje",
+    "install_title": "Instalación de PyCMS",
+    "install_subtitle": "Crea la contraseña del administrador para comenzar.",
+    "install_username": "Usuario administrador",
+    "install_password": "Contraseña (mín. 8 caracteres)",
+    "install_password_confirm": "Confirmar contraseña",
+    "install_btn_submit": "Crear administrador y finalizar",
+    "install_err_short_pass": "La contraseña debe tener al menos 8 caracteres.",
+    "install_err_mismatch": "Las contraseñas no coinciden.",
+    "install_banner_msg": "⚙️ PyCMS aún no tiene administrador",
+    "install_banner_btn": "Configurar ahora →",
+    "install_welcome_title": "Bienvenido a PyCMS",
+    "install_welcome_subtitle": "Tu motor CMS asíncrono con FastAPI, Tailwind CSS, Alpine.js y Editor.js ya está en línea.",
+    "install_email": "Correo electrónico",
+    "log_home_created": "🏠 Página inicial 'home' creada automáticamente.",
+    "log_no_admin": "⚠️ No existe administrador. Configúralo en /install",
+    "log_admin_created": "✅ Administrador '{username}' creado. Ruta /install deshabilitada."
 }

@@ -95,6 +95,21 @@
     "builder_contact_name": "Your name",
     "builder_contact_email": "you@example.com",
     "builder_contact_message": "Write your message...",
-    "builder_contact_send": "Send message"
-
+    "builder_contact_send": "Send message",
+    "install_title": "PyCMS Installation",
+    "install_subtitle": "Create the administrator password to get started.",
+    "install_username": "Administrator username",
+    "install_password": "Password (min. 8 characters)",
+    "install_password_confirm": "Confirm password",
+    "install_btn_submit": "Create administrator & finish",
+    "install_err_short_pass": "Password must be at least 8 characters long.",
+    "install_err_mismatch": "Passwords do not match.",
+    "install_banner_msg": "⚙️ PyCMS does not have an administrator yet",
+    "install_banner_btn": "Set up now →",
+    "install_welcome_title": "Welcome to PyCMS",
+    "install_welcome_subtitle": "Your async CMS engine powered by FastAPI, Tailwind CSS, Alpine.js, and Editor.js is live.",
+    "install_email": "Email address",
+    "log_home_created": "🏠 Initial 'home' page created automatically.",
+    "log_no_admin": "⚠️ No administrator found. Configure one at /install",
+    "log_admin_created": "✅ Administrator '{username}' created. /install route disabled."
 }

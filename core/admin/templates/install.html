@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="{{ get_lang() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('install_title') }} | PyCMS</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 shadow-2xl space-y-6">
+            <div class="text-center space-y-1">
+                <h1 class="text-2xl font-bold text-white">{{ _('install_title') }}</h1>
+                <p class="text-sm text-slate-400">{{ _('install_subtitle') }}</p>
+            </div>
+
+            {% if error %}
+            <div class="bg-red-950/60 border border-red-800 text-red-200 text-sm p-3 rounded-lg">
+                <strong>{{ _('error_label') }}</strong> {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/install" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-medium text-slate-300 mb-1">
+                        {{ _('install_username') }}
+                    </label>
+                    <input type="text" id="username" name="username" value="admin" required
+                           class="w-full bg-slate-950 border-slate-700 rounded-lg text-sm text-white">
+                </div>
+
+                <div>
+                    <label for="email" class="block text-xs font-medium text-slate-300 mb-1">
+                        {{ _('install_email') }}
+                    </label>
+                    <input type="email" id="email" name="email" value="admin@localhost" required
+                           class="w-full bg-slate-950 border-slate-700 rounded-lg text-sm text-white">
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-medium text-slate-300 mb-1">
+                        {{ _('install_password') }}
+                    </label>
+                    <input type="password" id="password" name="password" required minlength="8" autofocus
+                           class="w-full bg-slate-950 border-slate-700 rounded-lg text-sm text-white">
+                </div>
+
+                <div>
+                    <label for="password_confirm" class="block text-xs font-medium text-slate-300 mb-1">
+                        {{ _('install_password_confirm') }}
+                    </label>
+                    <input type="password" id="password_confirm" name="password_confirm" required minlength="8"
+                           class="w-full bg-slate-950 border-slate-700 rounded-lg text-sm text-white">
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2.5 rounded-lg transition">
+                    {{ _('install_btn_submit') }}
+                </button>
+            </form>
+        </div>
+
+        {% if available_langs is defined %}
+        <div class="flex justify-center gap-3 text-xs">
+            {% for code in available_langs() %}
+                <a href="?lang={{ code }}"
+                   class="px-2.5 py-1 rounded-lg transition {% if get_lang() == code %}bg-blue-600 text-white font-semibold{% else %}text-slate-400 hover:text-white{% endif %}">
+                    🌐 {{ code | upper }}
+                </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
