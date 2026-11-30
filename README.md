@@ -22,6 +22,7 @@
 └────────────────── Versión mayor
 ```
 
+</details>
 ## Estructura del proyecto
 
 <details>
