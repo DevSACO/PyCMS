@@ -10,14 +10,24 @@
 ---
 ## Esquema de Versionado (0.YYMM.DD.R)
 
+<details>
+<summary>Ver estructura completa del Esquema de Versionado</summary>
+
+```text
+
 0 . 2611 . 30 . 0
 │    │      │   └── Revisión del día (0 = inicial, 1, 2... para parches el mismo día)
 │    │      └────── Día del cambio (01–31)
 │    └───────────── Año y Mes (YYMM, ej. 2611 = noviembre 2026)
 └────────────────── Versión mayor
+```
 
 ## Estructura del proyecto
 
+<details>
+<summary>Ver estructura completa de archivos</summary>
+
+```text
 PyCMS/
 ├── __main__.py          # Punto de entrada FastAPI, middleware i18n y lifespan
 ├── Dockerfile           # Imagen oficial basada en python:3.15-slim-bookworm
@@ -44,6 +54,9 @@ PyCMS/
     ├── setup.py         # Verificación automática de directorios
     ├── themes.py        # Gestor de temas y plantillas Jinja2
     └── admin/templates/ # Vistas del panel (posts, edit, page_builder, themes, login, install)
+```
+
+</details>
 
 ## Características principales
 
@@ -70,10 +83,13 @@ PyCMS/
 git clone [https://github.com/DevSACO/PyCMS.git](https://github.com/DevSACO/PyCMS.git)
 cd PyCMS
 cp .env.example .env
+```
 
 ### 4. Inicia los servicios
 
+```bash
 docker compose up -d
+```
 
 ### 5. Completa la instalación inicial
 #### 1. Abre http://localhost:9080 en tu navegador.
@@ -84,9 +100,11 @@ docker compose up -d
 ## Instalación local (sin Docker)
 ## Requisitos: Python 3.15+, PostgreSQL 17+ y Redis 7+.
 
+```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 # Ajusta DATABASE_URL y REDIS_URL en tu entorno o .env
 python __main__.py
+```
