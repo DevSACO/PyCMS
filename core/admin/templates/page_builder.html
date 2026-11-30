@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="{{ get_lang() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ _('builder_edit_page') if post else _('builder_new_page') }} | PyCMS Builder</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,container-queries"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.14.8/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col" x-data="pageBuilder()">
+
+    <!-- Barra superior -->
+    <header class="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-4">
+            <a href="/admin/posts" class="text-sm text-slate-400 hover:text-white">{{ _('builder_back') }}</a>
+            <span class="font-semibold text-white">PyCMS Page Builder Pro</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <!-- Selector de idioma en el Builder -->
+            {% if available_langs is defined %}
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg">
+                {% for code in available_langs() %}
+                <a href="?lang={{ code }}"
+                   class="px-2 py-0.5 rounded text-xs font-medium {% if get_lang() == code %}bg-blue-600 text-white{% else %}text-slate-300 hover:text-white{% endif %}">
+                    {{ code | upper }}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Color de acento global -->
+            <select x-model="accent" class="bg-slate-800 border-slate-700 text-xs rounded-lg py-1 px-2 text-slate-200">
+                <option value="blue">{{ _('builder_accent_blue') }}</option>
+                <option value="indigo">{{ _('builder_accent_indigo') }}</option>
+                <option value="emerald">{{ _('builder_accent_emerald') }}</option>
+                <option value="rose">{{ _('builder_accent_rose') }}</option>
+                <option value="amber">{{ _('builder_accent_amber') }}</option>
+            </select>
+
+            <!-- Vista Escritorio / Móvil -->
+            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg">
+                <button type="button" @click="viewport = 'desktop'"
+                        :class="viewport === 'desktop' ? 'bg-blue-600 text-white' : 'text-slate-300'"
+                        class="px-3 py-1 rounded text-xs font-medium">{{ _('builder_desktop') }}</button>
+                <button type="button" @click="viewport = 'mobile'"
+                        :class="viewport === 'mobile' ? 'bg-blue-600 text-white' : 'text-slate-300'"
+                        class="px-3 py-1 rounded text-xs font-medium">{{ _('builder_mobile') }}</button>
+            </div>
+        </div>
+
+        <button type="button" @click="savePage()"
+                class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold">
+            {{ _('builder_save_page') }}
+        </button>
+    </header>
+
+    <!-- Cuerpo dividido -->
+    <div class="flex flex-1 overflow-hidden">
+
+        <!-- Panel izquierdo -->
+        <aside class="w-96 bg-slate-900 border-r border-slate-800 overflow-y-auto p-4 space-y-6 shrink-0">
+
+            <!-- Metadatos -->
+            <div class="space-y-3 bg-slate-800/60 p-3 rounded-lg border border-slate-700">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ _('builder_page_data') }}</h3>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">{{ _('builder_title_label') }}</label>
+                    <input type="text" x-model="title" @input="autoSlug()"
+                           class="w-full bg-slate-950 border-slate-700 rounded px-2.5 py-1.5 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-300 mb-1">{{ _('builder_slug_label') }}</label>
+                    <input type="text" x-model="slug"
+                           class="w-full bg-slate-950 border-slate-700 rounded px-2.5 py-1.5 text-sm font-mono text-white">
+                </div>
+            </div>
+
+            <!-- Catálogo de bloques -->
+            <div class="space-y-2">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ _('builder_add_block') }}</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" @click="addSection('navbar')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_navbar') }}</button>
+                    <button type="button" @click="addSection('hero')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_hero') }}</button>
+                    <button type="button" @click="addSection('features')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_features') }}</button>
+                    <button type="button" @click="addSection('video')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_video') }}</button>
+                    <button type="button" @click="addSection('map')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_map') }}</button>
+                    <button type="button" @click="addSection('faq')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_faq') }}</button>
+                    <button type="button" @click="addSection('testimonials')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_testimonials') }}</button>
+                    <button type="button" @click="addSection('contact')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_contact') }}</button>
+                    <button type="button" @click="addSection('cta')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_cta') }}</button>
+                    <button type="button" @click="addSection('footer')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_footer') }}</button>
+                </div>
+            </div>
+
+            <!-- Editor de secciones activas -->
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                    {{ _('builder_sections') }} (<span x-text="sections.length"></span>)
+                </h3>
+
+                <template x-for="(sec, idx) in sections" :key="sec.id">
+                    <div class="bg-slate-800/70 border border-slate-700 rounded-lg p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-blue-400" x-text="sec.type"></span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" @click="moveSection(idx, -1)" class="px-1.5 py-0.5 text-xs bg-slate-700 rounded hover:bg-slate-600">↑</button>
+                                <button type="button" @click="moveSection(idx, 1)" class="px-1.5 py-0.5 text-xs bg-slate-700 rounded hover:bg-slate-600">↓</button>
+                                <button type="button" @click="removeSection(idx)" class="px-1.5 py-0.5 text-xs bg-red-900/70 text-red-200 rounded hover:bg-red-800">✕</button>
+                            </div>
+                        </div>
+
+                        <!-- Navbar -->
+                        <template x-if="sec.type === 'navbar'">
+                            <div class="space-y-2">
+                                <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                    <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                </div>
+                                <input type="text" x-model="sec.data.linksCsv" placeholder="{{ _('builder_ph_links') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                            </div>
+                        </template>
+
+                        <!-- Título y subtítulo -->
+                        <template x-if="!['navbar', 'footer'].includes(sec.type)">
+                            <div class="space-y-2">
+                                <input type="text" x-model="sec.data.heading" placeholder="{{ _('builder_ph_heading') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                <textarea x-model="sec.data.subheading" rows="2" placeholder="{{ _('builder_ph_subheading') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white"></textarea>
+                            </div>
+                        </template>
+
+                        <!-- Botón (Hero y CTA) -->
+                        <template x-if="sec.type === 'hero' || sec.type === 'cta'">
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                            </div>
+                        </template>
+
+                        <!-- Imagen de fondo (Hero) -->
+                        <template x-if="sec.type === 'hero'">
+                            <input type="text" x-model="sec.data.bgImage" placeholder="{{ _('builder_ph_bg_image') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                        </template>
+
+                        <!-- Video -->
+                        <template x-if="sec.type === 'video'">
+                            <input type="text" x-model="sec.data.videoUrl" placeholder="{{ _('builder_ph_video_url') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                        </template>
+
+                        <!-- Mapa -->
+                        <template x-if="sec.type === 'map'">
+                            <div class="space-y-2">
+                                <input type="text" x-model="sec.data.query" placeholder="{{ _('builder_ph_map_query') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs text-slate-400">{{ _('builder_zoom') }}</label>
+                                    <input type="range" min="4" max="18" x-model="sec.data.zoom" class="flex-1">
+                                    <span class="text-xs font-mono" x-text="sec.data.zoom"></span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Contacto -->
+                        <template x-if="sec.type === 'contact'">
+                            <input type="text" x-model="sec.data.actionUrl" placeholder="{{ _('builder_ph_contact_action') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                        </template>
+
+                        <!-- Footer -->
+                        <template x-if="sec.type === 'footer'">
+                            <div class="space-y-2">
+                                <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                <input type="text" x-model="sec.data.copyright" placeholder="{{ _('builder_ph_copyright') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                            </div>
+                        </template>
+
+                        <!-- Lista dinámica de ítems -->
+                        <template x-if="['features', 'testimonials', 'faq'].includes(sec.type)">
+                            <div class="space-y-2 pt-1 border-t border-slate-700">
+                                <template x-for="(item, i) in sec.data.items" :key="i">
+                                    <div class="bg-slate-950/70 p-2 rounded space-y-1 relative">
+                                        <div class="flex gap-1">
+                                            <input type="text" x-model="item.title" placeholder="{{ _('builder_ph_item_title') }}" class="flex-1 bg-slate-900 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                            <button type="button" @click="sec.data.items.splice(i, 1)" class="px-1.5 text-xs text-red-400 hover:text-red-300">✕</button>
+                                        </div>
+                                        <textarea x-model="item.text" rows="2" placeholder="{{ _('builder_ph_item_text') }}" class="w-full bg-slate-900 border-slate-700 rounded px-2 py-1 text-xs text-white"></textarea>
+                                    </div>
+                                </template>
+                                <button type="button" @click="addItem(sec)"
+                                        class="w-full py-1 text-xs bg-slate-700 hover:bg-slate-600 rounded text-slate-200">
+                                    {{ _('builder_add_item') }}
+                                </button>
+                            </div>
+                        </template>
+
+                        <!-- Tema + Animación -->
+                        <div class="flex items-center gap-2 pt-1">
+                            <select x-model="sec.data.theme" class="flex-1 bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                <option value="dark">{{ _('builder_theme_dark') }}</option>
+                                <option value="light">{{ _('builder_theme_light') }}</option>
+                                <option value="gradient">{{ _('builder_theme_gradient') }}</option>
+                            </select>
+                            <label class="flex items-center gap-1.5 text-xs text-slate-300 whitespace-nowrap">
+                                <input type="checkbox" x-model="sec.data.animate" class="rounded bg-slate-950 border-slate-700 text-blue-600">
+                                {{ _('builder_animate') }}
+                            </label>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </aside>
+
+        <!-- Vista previa en vivo -->
+        <main class="flex-1 bg-slate-950 overflow-y-auto p-6 flex justify-center">
+            <div :class="viewport === 'mobile' ? 'w-[390px] rounded-3xl border-4 border-slate-700' : 'w-full max-w-6xl rounded-xl border border-slate-800'"
+                 class="bg-white text-slate-900 overflow-hidden shadow-2xl transition-all duration-300 h-fit min-h-full"
+                 x-html="renderHtml()">
+            </div>
+        </main>
+    </div>
+
+    <!-- Formulario oculto -->
+    <form id="builder-form" method="POST"
+          action="{{ '/admin/post-edit/' ~ post.id if post else '/admin/post-create' }}">
+        <input type="hidden" name="title" :value="title">
+        <input type="hidden" name="slug" :value="slug">
+        <input type="hidden" name="post_type" value="page">
+        <input type="hidden" name="content" id="hidden-content">
+        <input type="hidden" name="blocks_json" id="hidden-blocks">
+    </form>
+
+    <!-- Datos e i18n inyectados como JSON seguro -->
+    <script id="initial-builder-data" type="application/json">
+        {{ (post.meta.blocks if post and post.meta and 'blocks' in post.meta else {}) | tojson }}
+    </script>
+    <script id="initial-post-meta" type="application/json">
+        {{ ({ "title": post.title if post else "", "slug": post.slug if post else "" }) | tojson }}
+    </script>
+    <script id="builder-i18n" type="application/json">
+        {{ ({
+            "defaultTitle": _("builder_default_title"),
+            "alertRequired": _("builder_alert_required"),
+            "newItemTitle": _("builder_new_item_title"),
+            "newItemText": _("builder_new_item_text"),
+            "contactName": _("builder_contact_name"),
+            "contactEmail": _("builder_contact_email"),
+            "contactMessage": _("builder_contact_message"),
+            "contactSend": _("builder_contact_send")
+        }) | tojson }}
+    </script>
+
+    <script>
+    function esc(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function toVideoEmbed(url) {
+        if (!url) return "";
+        const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+        if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+        const vimeo = url.match(/vimeo\.com\/(\d+)/);
+        if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+        return url;
+    }
+
+    const ACCENTS = {
+        blue:    { btn: "bg-blue-600 hover:bg-blue-500 text-white", grad: "from-blue-700 via-indigo-800 to-slate-950" },
+        indigo:  { btn: "bg-indigo-600 hover:bg-indigo-500 text-white", grad: "from-indigo-700 via-purple-800 to-slate-950" },
+        emerald: { btn: "bg-emerald-600 hover:bg-emerald-500 text-white", grad: "from-emerald-700 via-teal-800 to-slate-950" },
+        rose:    { btn: "bg-rose-600 hover:bg-rose-500 text-white", grad: "from-rose-700 via-pink-800 to-slate-950" },
+        amber:   { btn: "bg-amber-500 hover:bg-amber-400 text-slate-950", grad: "from-amber-600 via-orange-700 to-slate-950" }
+    };
+
+    function pageBuilder() {
+        const meta = JSON.parse(document.getElementById("initial-post-meta").textContent || "{}");
+        const saved = JSON.parse(document.getElementById("initial-builder-data").textContent || "{}");
+        const i18n = JSON.parse(document.getElementById("builder-i18n").textContent || "{}");
+
+        return {
+            title: meta.title || i18n.defaultTitle || "My Landing Page",
+            slug: meta.slug || "",
+            accent: saved.accent || "blue",
+            viewport: "desktop",
+            sections: Array.isArray(saved.sections) && saved.sections.length > 0 ? saved.sections : [
+                {
+                    id: crypto.randomUUID(),
+                    type: "hero",
+                    data: {
+                        heading: "PyCMS",
+                        subheading: "FastAPI + Tailwind CSS + Alpine.js",
+                        btnText: "Start",
+                        btnUrl: "#contacto",
+                        bgImage: "",
+                        theme: "gradient",
+                        animate: true
+                    }
+                }
+            ],
+
+            autoSlug() {
+                if (!meta.slug) {
+                    this.slug = this.title.toLowerCase()
+                        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                }
+            },
+
+            addItem(sec) {
+                sec.data.items.push({ title: i18n.newItemTitle, text: i18n.newItemText });
+            },
+
+            addSection(type) {
+                const presets = {
+                    navbar: { brand: "PyCMS", btnText: "Login", btnUrl: "/login", linksCsv: "Home:/, Features:#features, Contact:#contacto", theme: "dark", animate: false },
+                    hero: { heading: "Hero Title", subheading: "Hero subtitle text.", btnText: "Explore", btnUrl: "#", bgImage: "", theme: "gradient", animate: true },
+                    features: { heading: "Features", subheading: "Key highlights.", theme: "light", animate: true, items: [
+                        { title: "Fast", text: "Async FastAPI + PostgreSQL." },
+                        { title: "Responsive", text: "Mobile-first Tailwind CSS." },
+                        { title: "Interactive", text: "Powered by Alpine.js." }
+                    ]},
+                    video: { heading: "Video", subheading: "Watch how it works.", videoUrl: "https://www.youtube.com/watch?v=ooc8QR2WleM", theme: "dark", animate: true },
+                    map: { heading: "Location", subheading: "Find us on the map.", query: "Ciudad de México", zoom: 13, theme: "light", animate: true },
+                    faq: { heading: "FAQ", subheading: "Frequently asked questions.", theme: "light", animate: true, items: [
+                        { title: "Question 1", text: "Answer 1." },
+                        { title: "Question 2", text: "Answer 2." }
+                    ]},
+                    testimonials: { heading: "Testimonials", subheading: "What users say.", theme: "dark", animate: true, items: [
+                        { title: "Ana G.", text: "“Great experience.”" },
+                        { title: "Carlos M.", text: "“Super fast.”" },
+                        { title: "Lucía R.", text: "“Clean and simple.”" }
+                    ]},
+                    contact: { heading: "Contact", subheading: "Send us a message.", actionUrl: "#", theme: "light", animate: true },
+                    cta: { heading: "Ready to start?", subheading: "Launch your site today.", btnText: "Get started", btnUrl: "/login", theme: "gradient", animate: true },
+                    footer: { brand: "PyCMS", copyright: "© 2026 PyCMS.", theme: "dark", animate: false }
+                };
+                this.sections.push({ id: crypto.randomUUID(), type, data: presets[type] });
+            },
+
+            moveSection(index, delta) {
+                const target = index + delta;
+                if (target < 0 || target >= this.sections.length) return;
+                const [item] = this.sections.splice(index, 1);
+                this.sections.splice(target, 0, item);
+            },
+
+            removeSection(index) {
+                this.sections.splice(index, 1);
+            },
+
+            themeClasses(theme) {
+                const acc = ACCENTS[this.accent] || ACCENTS.blue;
+                if (theme === "dark") return "bg-slate-950 text-white";
+                if (theme === "gradient") return `bg-gradient-to-br ${acc.grad} text-white`;
+                return "bg-white text-slate-900";
+            },
+
+            animAttrs(enabled) {
+                if (!enabled) return "";
+                return `x-data="{ shown: false }" x-intersect.once="shown = true" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="transition-all duration-700 ease-out"`;
+            },
+
+            renderHtml() {
+                const acc = ACCENTS[this.accent] || ACCENTS.blue;
+
+                return this.sections.map(sec => {
+                    const d = sec.data;
+                    const cls = this.themeClasses(d.theme);
+                    const subCls = d.theme === "light" ? "text-slate-600" : "text-slate-300";
+                    const cardCls = d.theme === "light" ? "bg-slate-50 border-slate-200" : "bg-slate-900/70 border-slate-800";
+                    const anim = this.animAttrs(d.animate);
+
+                    if (sec.type === "navbar") {
+                        const links = (d.linksCsv || "").split(",").map(p => {
+                            const [lbl, href] = p.split(":").map(s => (s || "").trim());
+                            return lbl ? `<a href="${esc(href || '#')}" class="text-sm font-medium hover:opacity-80">${esc(lbl)}</a>` : "";
+                        }).join("");
+                        return `
+<header x-data="{ open: false }" class="${cls} border-b border-slate-800/40 sticky top-0 z-40 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="/" class="text-xl font-extrabold tracking-tight">${esc(d.brand)}</a>
+        <nav class="hidden md:flex items-center gap-6">${links}</nav>
+        <div class="hidden md:block">
+            ${d.btnText ? `<a href="${esc(d.btnUrl)}" class="px-4 py-2 rounded-lg text-sm font-semibold ${acc.btn}">${esc(d.btnText)}</a>` : ""}
+        </div>
+        <button type="button" @click="open = !open" class="md:hidden p-2 rounded-lg border border-current/20 text-sm">☰</button>
+    </div>
+    <div x-show="open" x-collapse class="md:hidden px-6 pb-4 flex flex-col gap-3">
+        ${links}
+        ${d.btnText ? `<a href="${esc(d.btnUrl)}" class="px-4 py-2 rounded-lg text-sm font-semibold text-center ${acc.btn}">${esc(d.btnText)}</a>` : ""}
+    </div>
+</header>`;
+                    }
+
+                    if (sec.type === "hero") {
+                        const bgStyle = d.bgImage ? `style="background-image:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.75)),url('${esc(d.bgImage)}');background-size:cover;background-position:center;"` : "";
+                        return `
+<section class="${cls} py-24 px-6" ${bgStyle}>
+    <div ${anim}>
+        <div class="max-w-5xl mx-auto text-center space-y-6">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">${esc(d.heading)}</h1>
+            <p class="text-lg md:text-xl ${subCls} max-w-2xl mx-auto">${esc(d.subheading)}</p>
+            ${d.btnText ? `<div class="pt-2"><a href="${esc(d.btnUrl)}" class="inline-block font-semibold px-8 py-3.5 rounded-xl shadow-lg transition ${acc.btn}">${esc(d.btnText)}</a></div>` : ""}
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "features") {
+                        const cards = (d.items || []).map(it => `
+        <div class="p-6 rounded-2xl border ${cardCls} space-y-2">
+            <h3 class="text-lg font-bold">${esc(it.title)}</h3>
+            <p class="text-sm ${subCls}">${esc(it.text)}</p>
+        </div>`).join("");
+                        return `
+<section id="features" class="${cls} py-20 px-6">
+    <div ${anim}>
+        <div class="max-w-6xl mx-auto space-y-12">
+            <div class="text-center space-y-3 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${cards}</div>
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "video") {
+                        const embedSrc = toVideoEmbed(d.videoUrl);
+                        return `
+<section class="${cls} py-20 px-6">
+    <div ${anim}>
+        <div class="max-w-4xl mx-auto space-y-8 text-center">
+            <div class="space-y-3">
+                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <div class="aspect-w-16 aspect-h-9 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/30">
+                <iframe src="${esc(embedSrc)}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "map") {
+                        const q = encodeURIComponent(d.query || "Ciudad de México");
+                        const z = Number(d.zoom) || 13;
+                        const mapSrc = `https://maps.google.com/maps?q=${q}&t=&z=${z}&ie=UTF8&iwloc=&output=embed`;
+                        return `
+<section class="${cls} py-20 px-6">
+    <div ${anim}>
+        <div class="max-w-5xl mx-auto space-y-8">
+            <div class="text-center space-y-3">
+                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-200/30 h-96">
+                <iframe src="${mapSrc}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "faq") {
+                        const items = (d.items || []).map(it => `
+        <div x-data="{ open: false }" class="rounded-xl border ${cardCls} overflow-hidden">
+            <button type="button" @click="open = !open" class="w-full px-6 py-4 text-left font-semibold flex items-center justify-between">
+                <span>${esc(it.title)}</span>
+                <span class="transition-transform duration-200" :class="open ? 'rotate-180' : ''">▾</span>
+            </button>
+            <div x-show="open" x-collapse class="px-6 pb-4 text-sm ${subCls}">
+                ${esc(it.text)}
+            </div>
+        </div>`).join("");
+                        return `
+<section class="${cls} py-20 px-6">
+    <div ${anim}>
+        <div class="max-w-3xl mx-auto space-y-8">
+            <div class="text-center space-y-3">
+                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <div class="space-y-3">${items}</div>
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "testimonials") {
+                        const cards = (d.items || []).map(it => `
+        <div class="p-6 rounded-2xl border ${cardCls} space-y-3">
+            <div class="text-amber-400 text-sm">★★★★★</div>
+            <p class="text-sm ${subCls}">${esc(it.text)}</p>
+            <div class="text-xs font-semibold">${esc(it.title)}</div>
+        </div>`).join("");
+                        return `
+<section class="${cls} py-20 px-6">
+    <div ${anim}>
+        <div class="max-w-6xl mx-auto space-y-12">
+            <div class="text-center space-y-3 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${cards}</div>
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "contact") {
+                        const inputCls = d.theme === "light" ? "bg-white border-slate-300 text-slate-900" : "bg-slate-900 border-slate-700 text-white";
+                        return `
+<section id="contacto" class="${cls} py-20 px-6">
+    <div ${anim}>
+        <div class="max-w-xl mx-auto space-y-8">
+            <div class="text-center space-y-3">
+                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <form action="${esc(d.actionUrl)}" method="POST" class="space-y-4">
+                <input type="text" name="name" placeholder="${esc(i18n.contactName)}" required class="w-full rounded-xl ${inputCls}">
+                <input type="email" name="email" placeholder="${esc(i18n.contactEmail)}" required class="w-full rounded-xl ${inputCls}">
+                <textarea name="message" rows="4" placeholder="${esc(i18n.contactMessage)}" required class="w-full rounded-xl ${inputCls}"></textarea>
+                <button type="submit" class="w-full py-3 rounded-xl font-semibold transition ${acc.btn}">${esc(i18n.contactSend)}</button>
+            </form>
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "cta") {
+                        return `
+<section class="${cls} py-16 px-6">
+    <div ${anim}>
+        <div class="max-w-4xl mx-auto text-center space-y-5">
+            <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+            <p class="${subCls}">${esc(d.subheading)}</p>
+            ${d.btnText ? `<a href="${esc(d.btnUrl)}" class="inline-block bg-white text-slate-950 hover:bg-slate-200 font-semibold px-7 py-3 rounded-xl transition">${esc(d.btnText)}</a>` : ""}
+        </div>
+    </div>
+</section>`;
+                    }
+
+                    if (sec.type === "footer") {
+                        return `
+<footer class="${cls} py-10 px-6 border-t border-slate-800/40">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm ${subCls}">
+        <span class="font-bold text-base">${esc(d.brand)}</span>
+        <span>${esc(d.copyright)}</span>
+    </div>
+</footer>`;
+                    }
+
+                    return "";
+                }).join("\n");
+            },
+
+            savePage() {
+                if (!this.title.trim() || !this.slug.trim()) {
+                    alert(i18n.alertRequired);
+                    return;
+                }
+                document.getElementById("hidden-content").value = this.renderHtml();
+                document.getElementById("hidden-blocks").value = JSON.stringify({
+                    builder: "alpine-tailwind",
+                    accent: this.accent,
+                    sections: this.sections
+                });
+                document.getElementById("builder-form").submit();
+            }
+        };
+    }
+    </script>
+</body>
+</html>

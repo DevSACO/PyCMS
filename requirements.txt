@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+asyncpg
+redis
+jinja2
+python-multipart
+pyjwt
+passlib[bcrypt]
+python-dotenv
