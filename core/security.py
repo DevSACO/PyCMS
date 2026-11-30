@@ -1,4 +1,6 @@
 # core/security.py
+import os
+import secrets
 import bcrypt
 import jwt
 from datetime import datetime, timedelta, UTC
@@ -6,9 +8,9 @@ from typing import Any
 from fastapi import Request, HTTPException, status
 
 # Una clave secreta MUY segura (en producción, cárgala desde variables de entorno .env)
-SECRET_KEY = "b3bcb26224d2c8ea49fd0292d802d9dddefacec7e0b518fc25ca1d479745a98ab5eb2bfdea5d67626a581a6bbd2aef4b2c9c9fa66cfaba1df7653cde06893bae"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7 # Sesión de 7 días
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(128)
+ALGORITHM = "HS512"
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # Sesión de 7 días
 
 def get_password_hash(password: str) -> str:
     pwd_bytes = password.encode('utf-8')
@@ -50,3 +52,15 @@ async def get_current_admin(request: Request) -> str:
             status_code=status.HTTP_303_SEE_OTHER,
             headers={"Location": "/login"}
         )
+
+def get_optional_admin(request: Request) -> str | None:
+    """Devuelve el username si la cookie JWT es válida, o None si no hay sesión."""
+    token = request.cookies.get("pycms_admin_session")
+    if not token:
+        return None
+
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload.get("sub")
+    except jwt.InvalidTokenError:
+        return None

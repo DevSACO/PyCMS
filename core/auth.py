@@ -5,7 +5,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
 from core.db import AsyncSessionLocal
 from core.models import User
-from core.security import verify_password, create_access_token
+from core.security import verify_password, create_access_token, get_optional_admin
 from core.i18n import _, translator
 
 auth_router = APIRouter(tags=["auth"])
@@ -16,7 +16,10 @@ auth_templates.env.globals["get_lang"] = translator.get_lang
 
 @auth_router.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    """Muestra la pantalla de inicio de sesión."""
+    """Muestra el login o redirige al panel si ya existe una sesión válida."""
+    if get_optional_admin(request):
+        return RedirectResponse(url="/admin/posts", status_code=303)
+
     return auth_templates.TemplateResponse(request=request, name="login.html", context={})
 
 @auth_router.post("/login")

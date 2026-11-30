@@ -1,4 +1,5 @@
 # __main__.py
+import os
 import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
@@ -121,4 +122,6 @@ def start():
     )
 
 if __name__ == "__main__":
-    start()
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "9080"))
+    uvicorn.run("__main__:app", host=host, port=port, proxy_headers=True, forwarded_allow_ips="*")

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <h2>{{ _('themes_title') }}</h2>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+    {% for theme in themes %}
+    {% set is_active = (theme.slug == active_theme) %}
+    <div style="background: #fff; border: 2px solid {{ '#2271b1' if is_active else '#e2e8f0' }}; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; justify-content: space-between; gap: 16px;">
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h3 style="margin: 0; font-size: 18px; color: #0f172a;">{{ theme.name }}</h3>
+                {% if is_active %}
+                <span style="background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 99px; font-size: 12px; font-weight: 600;">
+                    {{ _('theme_active_badge') }}
+                </span>
+                {% endif %}
+            </div>
+
+            <p style="margin: 0 0 12px 0; font-size: 14px; color: #475569; line-height: 1.5;">
+                {{ theme.description or _('theme_no_description') }}
+            </p>
+
+            <div style="font-size: 12px; color: #64748b; display: flex; gap: 12px;">
+                <span><strong>{{ _('theme_version') }}:</strong> {{ theme.version or '1.0' }}</span>
+                <span><strong>{{ _('theme_author') }}:</strong> {{ theme.author or 'PyCMS' }}</span>
+            </div>
+        </div>
+
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 12px; display: flex; justify-content: flex-end;">
+            {% if is_active %}
+                <button disabled style="background: #e2e8f0; color: #64748b; border: none; padding: 8px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: default;">
+                    ✓ {{ _('theme_in_use') }}
+                </button>
+            {% else %}
+                <form method="POST" action="/admin/themes/activate" style="margin: 0;">
+                    <input type="hidden" name="theme_slug" value="{{ theme.slug }}">
+                    <button type="submit" style="background: #2271b1; color: white; border: none; padding: 8px 14px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                        {{ _('theme_btn_activate') }}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <p style="color: #64748b;">{{ _('themes_empty') }}</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+services:
+  pycms:
+    image: devsaco/pycms:latest
+    build: .
+    container_name: pycms_app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-9080}:9080"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-pycms}:${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}@db:5432/${POSTGRES_DB:-pycms}
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?Falta SECRET_KEY en .env}
+      PYCMS_LANG: ${PYCMS_LANG:-es}
+    volumes:
+      - ./content:/app/content
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    container_name: pycms_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-pycms}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-pycms}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-pycms} -d ${POSTGRES_DB:-pycms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: pycms_redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

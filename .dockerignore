@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__
+*.py[cod]
+*.log
+logs/
+.vscode
+.idea
+.DS_Store
+docker-compose.yml
+compose.yaml

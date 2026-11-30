@@ -1,10 +1,13 @@
 # core/cache.py
 import json
-from collections.abc import Callable, Awaitable
-from redis.asyncio import Redis, ConnectionPool
+import os
+from collections.abc import Awaitable, Callable
 from datetime import datetime
+from redis.asyncio import ConnectionPool, Redis
 
-redis_pool = ConnectionPool.from_url("redis://localhost:6379/0", decode_responses=True)
+REDIS_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
+
+redis_pool = ConnectionPool.from_url(REDIS_URL, decode_responses=True)
 redis_client = Redis(connection_pool=redis_pool)
 
 class CacheManager:
