@@ -23,6 +23,7 @@
 ```
 
 </details>
+
 ## Estructura del proyecto
 
 <details>
