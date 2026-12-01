@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+<div x-data="mediaManager()" x-init="loadItems()" style="max-width: 1100px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+        <h2 style="margin: 0;">🖼️ {{ _('media_title') }}</h2>
+        <div style="display: flex; gap: 8px;">
+            <button type="button" @click="filter = 'all'" :style="filter==='all' ? 'background:#2271b1;color:#fff' : 'background:#e2e8f0;color:#334155'" style="border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:13px;">{{ _('media_filter_all') }}</button>
+            <button type="button" @click="filter = 'image'" :style="filter==='image' ? 'background:#2271b1;color:#fff' : 'background:#e2e8f0;color:#334155'" style="border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:13px;">{{ _('media_filter_images') }}</button>
+            <button type="button" @click="filter = 'video'" :style="filter==='video' ? 'background:#2271b1;color:#fff' : 'background:#e2e8f0;color:#334155'" style="border:none;padding:6px 12px;border-radius:4px;cursor:pointer;font-size:13px;">{{ _('media_filter_videos') }}</button>
+        </div>
+    </div>
+
+    <!-- Zona de subida -->
+    <div @dragover.prevent="dragging = true" @dragleave.prevent="dragging = false" @drop.prevent="handleDrop($event)"
+         :style="dragging ? 'border-color:#2271b1;background:#eff6ff;' : 'border-color:#cbd5e1;background:#fff;'"
+         style="border: 2px dashed #cbd5e1; border-radius: 10px; padding: 28px; text-align: center; margin-bottom: 24px; transition: all .2s;">
+        <p style="margin: 0 0 10px 0; color: #334155; font-weight: 600;">{{ _('media_drop_hint') }}</p>
+        <p style="margin: 0 0 14px 0; font-size: 12px; color: #64748b;">JPG, PNG, WEBP, GIF, AVIF, MP4, WEBM, MOV (Max {{ max_mb }} MB)</p>
+        <label style="display: inline-block; background: #2271b1; color: #fff; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">
+            <span x-show="!uploading">+ {{ _('media_btn_upload') }}</span>
+            <span x-show="uploading">{{ _('media_uploading') }}</span>
+            <input type="file" multiple accept="image/*,video/*" @change="uploadFiles($event.target.files); $event.target.value=''" style="display: none;">
+        </label>
+        <p x-show="error" x-text="error" style="color: #dc2626; font-size: 13px; margin-top: 10px;"></p>
+    </div>
+
+    <!-- Cuadrícula de archivos -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
+        <template x-for="item in filteredItems()" :key="item.filename">
+            <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;">
+                <div style="height: 150px; background: #0f172a; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <template x-if="item.media_type === 'image'">
+                        <img :src="item.url" :alt="item.filename" style="width: 100%; height: 100%; object-fit: cover;">
+                    </template>
+                    <template x-if="item.media_type === 'video'">
+                        <video :src="item.url" controls preload="metadata" style="width: 100%; height: 100%; object-fit: cover;"></video>
+                    </template>
+                </div>
+                <div style="padding: 10px; font-size: 12px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="font-weight: 600; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" :title="item.filename" x-text="item.filename"></div>
+                    <div style="color: #64748b;" x-text="item.size_kb + ' KB • ' + item.media_type.toUpperCase()"></div>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" @click="copyUrl(item.url)" style="flex:1; background:#f1f5f9; color:#334155; border:none; padding:6px; border-radius:4px; cursor:pointer; font-size:12px;">
+                            {{ _('media_btn_copy') }}
+                        </button>
+                        <button type="button" @click="removeItem(item.filename)" style="background:#fee2e2; color:#991b1b; border:none; padding:6px 10px; border-radius:4px; cursor:pointer; font-size:12px;">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <p x-show="filteredItems().length === 0" style="text-align: center; color: #64748b; padding: 32px;">
+        {{ _('media_empty') }}
+    </p>
+</div>
+
+<script>
+function mediaManager() {
+    return {
+        items: [],
+        filter: 'all',
+        dragging: false,
+        uploading: false,
+        error: '',
+
+        async loadItems() {
+            const res = await fetch('/admin/media/api');
+            const data = await res.json();
+            this.items = data.items || [];
+        },
+
+        filteredItems() {
+            if (this.filter === 'all') return this.items;
+            return this.items.filter(i => i.media_type === this.filter);
+        },
+
+        handleDrop(e) {
+            this.dragging = false;
+            this.uploadFiles(e.dataTransfer.files);
+        },
+
+        async uploadFiles(fileList) {
+            this.error = '';
+            this.uploading = true;
+            for (const file of fileList) {
+                const fd = new FormData();
+                fd.append('file', file);
+                const res = await fetch('/admin/media/upload', { method: 'POST', body: fd });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    this.error = err.detail || 'Error al subir archivo';
+                }
+            }
+            this.uploading = false;
+            await this.loadItems();
+        },
+
+        async removeItem(filename) {
+            if (!confirm({{ _('confirm_delete') | tojson }})) return;
+            const res = await fetch(`/admin/media/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+            if (res.ok) {
+                this.items = this.items.filter(i => i.filename !== filename);
+            }
+        },
+
+        copyUrl(url) {
+            navigator.clipboard.writeText(url);
+            alert('URL: ' + url);
+        }
+    };
+}
+</script>
+{% endblock %}

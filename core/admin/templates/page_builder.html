@@ -8,6 +8,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.14.8/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+    <style>[x-cloak] { display: none !important; }</style>
 </head>
 <body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col" x-data="pageBuilder()">
 
@@ -92,6 +93,7 @@
                     <button type="button" @click="addSection('contact')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_contact') }}</button>
                     <button type="button" @click="addSection('cta')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_cta') }}</button>
                     <button type="button" @click="addSection('footer')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_footer') }}</button>
+                    <button type="button" @click="addSection('gallery')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">🖼️ {{ _('builder_sec_gallery') }}</button>
                 </div>
             </div>
 
@@ -129,6 +131,51 @@
                             <div class="space-y-2">
                                 <input type="text" x-model="sec.data.heading" placeholder="{{ _('builder_ph_heading') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
                                 <textarea x-model="sec.data.subheading" rows="2" placeholder="{{ _('builder_ph_subheading') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white"></textarea>
+                            </div>
+                        </template>
+
+                        <!-- Imagen de fondo (Hero) con selector de galería -->
+<template x-if="sec.type === 'hero'">
+    <div class="space-y-1.5">
+        <!-- Imagen de fondo (o respaldo del video) -->
+        <div class="flex gap-1.5">
+            <input type="text" x-model="sec.data.bgImage" placeholder="URL imagen de fondo (opcional)"
+                   class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
+            <button type="button" @click="openMediaPicker('image', url => sec.data.bgImage = url)"
+                    class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-1 rounded text-xs shrink-0" title="Elegir imagen">
+                🖼️
+            </button>
+        </div>
+
+        <!-- Video animado de fondo (YouTube, Vimeo o MP4/WebM) -->
+        <div class="flex gap-1.5">
+            <input type="text" x-model="sec.data.bgVideo" placeholder="URL video fondo (YouTube, Vimeo o MP4)"
+                   class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
+            <button type="button" @click="openMediaPicker('video', url => sec.data.bgVideo = url)"
+                    class="bg-purple-600 hover:bg-purple-500 text-white px-2 py-1 rounded text-xs shrink-0" title="Elegir video">
+                🎬
+            </button>
+        </div>
+    </div>
+</template>
+
+                        <!-- Bloque Galería Multimedia (Fotos y Videos) -->
+                        <template x-if="sec.type === 'gallery'">
+                            <div class="space-y-2 pt-2 border-t border-slate-700">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] text-slate-400">{{ _('media_title') }}</span>
+                                    <button type="button" @click="openMediaPicker('all', (url, type) => sec.data.items.push({ url, type, caption: '' }))" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-1 rounded text-xs">+ {{ _('media_btn_pick') }}</button>
+                                </div>
+                                <template x-for="(item, i) in sec.data.items" :key="i">
+                                    <div class="bg-slate-950/80 p-2 rounded border border-slate-800 space-y-1.5">
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-blue-300" x-text="item.type"></span>
+                                            <input type="text" x-model="item.url" class="flex-1 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] font-mono">
+                                            <button type="button" @click="sec.data.items.splice(i, 1)" class="text-red-400 hover:text-red-300 text-xs px-1">✕</button>
+                                        </div>
+                                        <input type="text" x-model="item.caption" placeholder="{{ _('media_caption_placeholder') }}" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs">
+                                    </div>
+                                </template>
                             </div>
                         </template>
 
@@ -257,6 +304,46 @@
             .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function renderHeroBgVideo(rawUrl) {
+    const url = (rawUrl || "").trim();
+    if (!url) return "";
+
+    // 1. Video local (.mp4, .webm, .mov) subido en /uploads/
+    if (/\.(mp4|webm|mov)(\?.*)?$/i.test(url)) {
+        return `
+    <video src="${esc(url)}" autoplay muted loop playsinline
+           class="absolute inset-0 w-full h-full object-cover pointer-events-none"></video>`;
+    }
+
+    // 2. YouTube (watch?v=, youtu.be/, shorts/, embed/)
+    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+        const id = ytMatch[1];
+        const embed = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0`;
+        return `
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <iframe src="${embed}" title="Hero background video"
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full"
+                frameborder="0" allow="autoplay; fullscreen; picture-in-picture" tabindex="-1"></iframe>
+    </div>`;
+    }
+
+    // 3. Vimeo (vimeo.com/123456 o player.vimeo.com/video/123456)
+    const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (vimeoMatch) {
+        const id = vimeoMatch[1];
+        const embed = `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1&byline=0&title=0`;
+        return `
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <iframe src="${embed}" title="Hero background video"
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full"
+                frameborder="0" allow="autoplay; fullscreen; picture-in-picture" tabindex="-1"></iframe>
+    </div>`;
+    }
+
+    return "";
+    }
+
     function toVideoEmbed(url) {
         if (!url) return "";
         const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
@@ -300,6 +387,40 @@
                 }
             ],
 
+            mediaModal: { open: false, items: [], filter: "all", uploading: false, onSelect: null },
+
+            async openMediaPicker(filter, callback) {
+                this.mediaModal.filter = filter;
+                this.mediaModal.onSelect = callback;
+                this.mediaModal.open = true;
+                const query = filter === "all" ? "" : `?media_type=${filter}`;
+                const res = await fetch(`/admin/media/api${query}`);
+                const data = await res.json();
+                this.mediaModal.items = data.items || [];
+            },
+
+            async uploadInModal(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                this.mediaModal.uploading = true;
+                const fd = new FormData();
+                fd.append("file", file);
+                const res = await fetch("/admin/media/upload", { method: "POST", body: fd });
+                this.mediaModal.uploading = false;
+                event.target.value = "";
+                if (res.ok) {
+                    const uploaded = await res.json();
+                    this.mediaModal.items.unshift(uploaded);
+                }
+            },
+
+            selectMedia(item) {
+                if (typeof this.mediaModal.onSelect === "function") {
+                    this.mediaModal.onSelect(item.url, item.media_type);
+                }
+                this.mediaModal.open = false;
+            },
+
             autoSlug() {
                 if (!meta.slug) {
                     this.slug = this.title.toLowerCase()
@@ -315,13 +436,15 @@
             addSection(type) {
                 const presets = {
                     navbar: { brand: "PyCMS", btnText: "Login", btnUrl: "/login", linksCsv: "Home:/, Features:#features, Contact:#contacto", theme: "dark", animate: false },
-                    hero: { heading: "Hero Title", subheading: "Hero subtitle text.", btnText: "Explore", btnUrl: "#", bgImage: "", theme: "gradient", animate: true },
+                    hero: { heading: "Hero Title", subheading: "Hero subtitle text.", btnText: "Explore", btnUrl: "#", bgVideo: "", bgImage: "", theme: "gradient", animate: true },
                     features: { heading: "Features", subheading: "Key highlights.", theme: "light", animate: true, items: [
                         { title: "Fast", text: "Async FastAPI + PostgreSQL." },
                         { title: "Responsive", text: "Mobile-first Tailwind CSS." },
                         { title: "Interactive", text: "Powered by Alpine.js." }
                     ]},
+
                     video: { heading: "Video", subheading: "Watch how it works.", videoUrl: "https://www.youtube.com/watch?v=ooc8QR2WleM", theme: "dark", animate: true },
+                    gallery: { heading: "Galería Multimedia", subheading: "Explora nuestras fotos y videos destacados.", theme: "dark", animate: true, items: [] },
                     map: { heading: "Location", subheading: "Find us on the map.", query: "Ciudad de México", zoom: 13, theme: "light", animate: true },
                     faq: { heading: "FAQ", subheading: "Frequently asked questions.", theme: "light", animate: true, items: [
                         { title: "Question 1", text: "Answer 1." },
@@ -394,19 +517,24 @@
 </header>`;
                     }
 
-                    if (sec.type === "hero") {
-                        const bgStyle = d.bgImage ? `style="background-image:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.75)),url('${esc(d.bgImage)}');background-size:cover;background-position:center;"` : "";
-                        return `
-<section class="${cls} py-24 px-6" ${bgStyle}>
+if (sec.type === "hero") {
+    const bgVideo = renderHeroBgVideo(d.bgVideo);
+    const bgStyle = d.bgImage
+        ? `style="background-image:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.75)),url('${esc(d.bgImage)}');background-size:cover;background-position:center;"`
+        : "";
+    return `
+<section class="${cls} relative overflow-hidden py-24 px-6" ${bgStyle}>
+    ${bgVideo}
+    ${bgVideo ? `<div class="absolute inset-0 bg-slate-950/60 pointer-events-none"></div>` : ""}
     <div ${anim}>
-        <div class="max-w-5xl mx-auto text-center space-y-6">
+        <div class="relative z-10 max-w-5xl mx-auto text-center space-y-6">
             <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">${esc(d.heading)}</h1>
             <p class="text-lg md:text-xl ${subCls} max-w-2xl mx-auto">${esc(d.subheading)}</p>
-            ${d.btnText ? `<div class="pt-2"><a href="${esc(d.btnUrl)}" class="inline-block font-semibold px-8 py-3.5 rounded-xl shadow-lg transition ${acc.btn}">${esc(d.btnText)}</a></div>` : ""}
+            ${d.btnText ? `<div class="pt-2"><a href="${esc(d.btnUrl)}" class="inline-block bg-blue-600 hover:bg-blue-500 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition">${esc(d.btnText)}</a></div>` : ""}
         </div>
     </div>
 </section>`;
-                    }
+}
 
                     if (sec.type === "features") {
                         const cards = (d.items || []).map(it => `
@@ -556,6 +684,32 @@
 </footer>`;
                     }
 
+                if (sec.type === "gallery") {
+                    const mediaCards = (d.items || []).map(it => {
+                        const mediaEl = it.type === "video"
+                            ? `<video src="${esc(it.url)}" controls preload="metadata" class="w-full h-64 object-cover"></video>`
+                            : `<img src="${esc(it.url)}" alt="${esc(it.caption)}" loading="lazy" class="w-full h-64 object-cover">`;
+                        return `
+        <figure class="rounded-2xl overflow-hidden border ${cardCls}">
+            ${mediaEl}
+            ${it.caption ? `<figcaption class="p-3 text-sm ${subCls}">${esc(it.caption)}</figcaption>` : ""}
+        </figure>`;
+                    }).join("");
+
+                    return `
+<section class="${cls} py-20 px-6">
+    <div ${anim}>
+        <div class="max-w-6xl mx-auto space-y-10">
+            <div class="text-center space-y-3 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${mediaCards}</div>
+        </div>
+    </div>
+</section>`;
+                }
+
                     return "";
                 }).join("\n");
             },
@@ -576,5 +730,43 @@
         };
     }
     </script>
+<!-- Modal Selector Multimedia -->
+<div x-show="mediaModal.open" x-cloak
+     class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div @click.outside="mediaModal.open = false"
+         class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3">
+            <h3 class="font-bold text-white text-sm">🖼️ {{ _('media_title') }}</h3>
+            <div class="flex items-center gap-2">
+                <label class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+                    <span x-show="!mediaModal.uploading">+ {{ _('media_btn_upload') }}</span>
+                    <span x-show="mediaModal.uploading">{{ _('media_uploading') }}</span>
+                    <input type="file" accept="image/*,video/*" @change="uploadInModal($event)" class="hidden">
+                </label>
+                <button type="button" @click="mediaModal.open = false" class="text-slate-400 hover:text-white px-2">✕</button>
+            </div>
+        </div>
+
+        <div class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <template x-for="m in mediaModal.items" :key="m.filename">
+                <button type="button" @click="selectMedia(m)"
+                        class="group bg-slate-950 border border-slate-800 hover:border-blue-500 rounded-xl overflow-hidden text-left transition">
+                    <div class="h-32 bg-black flex items-center justify-center overflow-hidden">
+                        <template x-if="m.media_type === 'image'">
+                            <img :src="m.url" class="w-full h-full object-cover group-hover:scale-105 transition">
+                        </template>
+                        <template x-if="m.media_type === 'video'">
+                            <video :src="m.url" muted preload="metadata" class="w-full h-full object-cover"></video>
+                        </template>
+                    </div>
+                    <div class="p-2 text-[11px] text-slate-300 truncate" x-text="m.filename"></div>
+                </button>
+            </template>
+            <p x-show="mediaModal.items.length === 0" class="col-span-full text-center text-slate-400 text-sm py-8">
+                {{ _('media_empty') }}
+            </p>
+        </div>
+    </div>
+</div>
 </body>
 </html>

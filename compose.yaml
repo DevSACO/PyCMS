@@ -1,7 +1,6 @@
 services:
   pycms:
     image: devsaco/pycms:latest
-    build: .
     container_name: pycms_app
     restart: unless-stopped
     ports:

@@ -26,7 +26,7 @@ COPY . .
 
 # Crear usuario sin privilegios y asegurar permisos en carpetas editables
 RUN useradd --create-home --shell /bin/bash pycms \
-    && mkdir -p /app/content/themes /app/content/plugins /app/logs \
+    && mkdir -p /app/content/themes /app/content/plugins /app/content/uploads /app/logs \
     && chown -R pycms:pycms /app
 
 USER pycms

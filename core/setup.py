@@ -12,6 +12,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 REQUIRED_DIRECTORIES = [
     BASE_DIR / "content" / "plugins",
     BASE_DIR / "content" / "themes" / "default",  # Aseguramos que exista al menos el tema por defecto
+    BASE_DIR / "content" / "uploads",
     BASE_DIR / "locales",
     BASE_DIR / "logs",
 ]

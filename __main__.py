@@ -16,6 +16,7 @@ from core.db import engine, Base
 from core.logger import setup_logging, get_logger
 from core.setup import ensure_directories_exist # Importamos la nueva función
 from core.install import init_installer, install_router
+from core.media import UPLOADS_DIR, media_router
 
 # Configuramos el logging antes de hacer cualquier otra cosa
 setup_logging()
@@ -83,9 +84,16 @@ app.include_router(auth_router)
 app.include_router(admin_router)
 app.mount("/themes", StaticFiles(directory=str(THEMES_DIR)), name="themes")
 
+# Servir fotos y videos subidos en /uploads/<archivo>
+app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+
 app.include_router(install_router)
 app.include_router(auth_router)
 app.include_router(admin_router)
+
+# Registrar router junto a admin_router
+app.include_router(media_router)
+
 # Definimos una ruta que capture cualquier path, ej: midominio.com/mi-primer-post
 # Usamos {slug:path} para que también capture URLs con subniveles (ej: /categoria/mi-post)
 @app.get("/{slug:path}")
