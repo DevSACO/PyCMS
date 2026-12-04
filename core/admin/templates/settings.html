@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>[x-cloak] { display: none !important; }</style>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+<script id="initial-favicon-url" type="application/json">{{ favicon_url | tojson }}</script>
+
+<div x-data="faviconSettings()" style="max-width: 720px;">
+
+    <h2 style="margin-top: 0;">⚙️ {{ _('settings_title') }}</h2>
+
+    {% if saved %}
+    <div style="background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; padding: 10px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 14px;">
+        ✅ {{ _('settings_saved') }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/admin/settings" style="background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 18px;">
+        <!-- Selector de Idioma -->
+        <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 18px;">
+            <h3 style="margin: 0 0 6px 0; font-size: 16px;">🌐 {{ _('settings_lang_title') }}</h3>
+            <p style="margin: 0 0 10px 0; font-size: 13px; color: #64748b;">{{ _('settings_lang_desc') }}</p>
+            <select id="site_lang" name="site_lang"
+                    style="width: 100%; max-width: 320px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; background: #fff;">
+                {% for code in available_langs() %}
+                    <option value="{{ code }}" {{ 'selected' if get_lang() == code else '' }}>
+                        {{ lang_name(code) if lang_name is defined else (code | upper) }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <h3 style="margin: 0 0 6px 0; font-size: 16px;">🔖 {{ _('settings_favicon_title') }}</h3>
+            <p style="margin: 0; font-size: 13px; color: #64748b;">{{ _('settings_favicon_desc') }}</p>
+        </div>
+
+        <!-- Vista previa simulando pestaña del navegador -->
+        <div style="background: #f1f5f9; padding: 14px; border-radius: 8px; display: flex; align-items: center; gap: 12px;">
+            <div style="background: #fff; border: 1px solid #cbd5e1; border-radius: 8px 8px 0 0; padding: 8px 14px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #0f172a; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                <template x-if="faviconUrl">
+                    <img :src="faviconUrl" alt="Favicon" style="width: 18px; height: 18px; object-fit: contain;">
+                </template>
+                <template x-if="!faviconUrl">
+                    <span style="font-size: 14px;">🌐</span>
+                </template>
+                <span>PyCMS</span>
+            </div>
+            <span style="font-size: 12px; color: #64748b;">{{ _('settings_favicon_preview') }}</span>
+        </div>
+
+        <!-- Input de URL + botones rápidos -->
+        <div>
+            <label for="favicon_url" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">
+                {{ _('settings_favicon_url') }}
+            </label>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <input type="text" id="favicon_url" name="favicon_url" x-model="faviconUrl"
+                       placeholder="/uploads/favicon.png"
+                       style="flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: monospace; font-size: 13px;">
+
+                <label style="background: #2271b1; color: #fff; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                    <span x-show="!uploading">⬆️ {{ _('media_btn_upload') }}</span>
+                    <span x-show="uploading">{{ _('media_uploading') }}</span>
+                    <input type="file" accept=".ico,.png,.svg,.webp,.jpg,.jpeg,.gif" @change="uploadFavicon($event)" style="display: none;">
+                </label>
+
+                <button type="button" @click="openGallery()"
+                        style="background: #4f46e5; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600;">
+                    🖼️ {{ _('media_title') }}
+                </button>
+
+                <button type="button" x-show="faviconUrl" @click="faviconUrl = ''"
+                        style="background: #fee2e2; color: #991b1b; border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;">
+                    ✕
+                </button>
+            </div>
+            <p x-show="error" x-text="error" style="color: #dc2626; font-size: 12px; margin: 6px 0 0 0;"></p>
+        </div>
+
+        <div style="border-top: 1px solid #f1f5f9; padding-top: 14px; display: flex; justify-content: flex-end;">
+            <button type="submit" style="background: #16a34a; color: #fff; border: none; padding: 9px 18px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600;">
+                {{ _('settings_btn_save') }}
+            </button>
+        </div>
+    </form>
+
+    <!-- Selector rápido de la Galería Multimedia -->
+    <div x-show="showGallery" x-cloak style="position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 16px;">
+        <div @click.outside="showGallery = false" style="background: #fff; border-radius: 12px; max-width: 680px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden;">
+            <div style="padding: 14px 18px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                <strong>🖼️ {{ _('media_title') }}</strong>
+                <button type="button" @click="showGallery = false" style="background: none; border: none; font-size: 16px; cursor: pointer;">✕</button>
+            </div>
+            <div style="padding: 16px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px;">
+                <template x-for="item in galleryItems" :key="item.filename">
+                    <button type="button" @click="faviconUrl = item.url; showGallery = false"
+                            style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; cursor: pointer; text-align: center;">
+                        <img :src="item.url" :alt="item.filename" style="width: 100%; height: 72px; object-fit: contain; margin-bottom: 6px;">
+                        <div style="font-size: 11px; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="item.filename"></div>
+                    </button>
+                </template>
+                <p x-show="galleryItems.length === 0" style="grid-column: 1 / -1; text-align: center; color: #64748b;">
+                    {{ _('media_empty') }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function faviconSettings() {
+    const initialUrl = JSON.parse(document.getElementById("initial-favicon-url").textContent || '""');
+    return {
+        faviconUrl: initialUrl || "",
+        uploading: false,
+        error: "",
+        showGallery: false,
+        galleryItems: [],
+
+        async uploadFavicon(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            this.error = "";
+            this.uploading = true;
+            const fd = new FormData();
+            fd.append("file", file);
+            const res = await fetch("/admin/media/upload", { method: "POST", body: fd });
+            this.uploading = false;
+            event.target.value = "";
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                this.error = err.detail || "Error";
+                return;
+            }
+            const data = await res.json();
+            this.faviconUrl = data.url;
+        },
+
+        async openGallery() {
+            this.showGallery = true;
+            const res = await fetch("/admin/media/api?media_type=image");
+            const data = await res.json();
+            this.galleryItems = data.items || [];
+        }
+    };
+}
+</script>
+{% endblock %}

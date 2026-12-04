@@ -19,8 +19,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 UPLOADS_DIR = BASE_DIR / "content" / "uploads"
 UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
-IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
-VIDEO_EXTS = {".mp4", ".webm", ".mov"}
+IMAGE_EXTS = {".jpg", ".jpeg", ".apng", ".png", ".webp", ".gif", ".avif", ".ico", ".svg"}
+VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".mov"}
 ALLOWED_EXTS = IMAGE_EXTS | VIDEO_EXTS
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "1024")) * 1024 * 1024
 

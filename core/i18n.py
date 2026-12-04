@@ -50,6 +50,12 @@ class Translator:
     def get_lang(self) -> str:
         return current_lang.get()
 
+    def get_lang_name(self, code: str) -> str:
+        """Devuelve el nombre legible del idioma definido en '_lang_name' o el código en mayúsculas."""
+        lang_dict = self.translations.get(code.lower(), {})
+        name = lang_dict.get("_lang_name")
+        return f"{name} ({code.upper()})" if name else code.upper()
+
     def t(self, key: str, **kwargs: Any) -> str:
         """Traduce una clave con fallback al idioma por defecto si falta en el idioma activo."""
         lang = current_lang.get()

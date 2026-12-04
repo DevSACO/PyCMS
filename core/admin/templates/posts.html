@@ -3,14 +3,6 @@
 {% block content %}
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
     <h2>{{ _('posts_title') }}</h2>
-    <div style="display: flex; gap: 10px;">
-        <a href="/admin/post-create" style="background: #2271b1; color: white; padding: 8px 14px; text-decoration: none; border-radius: 4px; font-size: 14px;">
-            + {{ _('menu_new_post') }}
-        </a>
-        <a href="/admin/page-builder" style="background: #4f46e5; color: white; padding: 8px 14px; text-decoration: none; border-radius: 4px; font-size: 14px;">
-            + {{ _('menu_new_page') }}
-        </a>
-    </div>
 </div>
 
 <table style="width: 100%; border-collapse: collapse; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
@@ -42,31 +34,19 @@
                 {% endif %}
             </td>
             <td style="padding: 12px; font-family: monospace; color: #64748b;">/{{ post.slug }}</td>
-            <td style="padding: 12px; text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
-                <a href="/admin/post-edit/{{ post.id }}"
-                   style="background: #2271b1; color: white; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 13px;">
-                    {{ _('btn_edit') }}
-                </a>
-
-                {% if post.post_type == 'page' %}
-                    <a href="/admin/post-edit/{{ post.id }}?mode=editor"
-                       style="background: #f1f5f9; color: #334155; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 13px;">
-                        {{ _('btn_open_editor') }}
+                <td style="padding: 12px; text-align: right; display: flex; justify-content: flex-end; gap: 8px;">
+                    <a href="/admin/post-edit/{{ post.id }}"
+                       style="background: #2271b1; color: white; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 13px;">
+                        {{ _('btn_edit') }}
                     </a>
-                {% else %}
-                    <a href="/admin/post-edit/{{ post.id }}?mode=builder"
-                       style="background: #eef2ff; color: #4338ca; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 13px;">
-                        {{ _('btn_open_builder') }}
-                    </a>
-                {% endif %}
 
-                <form method="POST" action="/admin/post-delete/{{ post.id }}" style="margin: 0;"
-                      onsubmit='return confirm({{ _("confirm_delete") | tojson }});'>
-                    <button type="submit" style="background: #fee2e2; color: #991b1b; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 13px;">
-                        {{ _('btn_delete') }}
-                    </button>
-                </form>
-            </td>
+                    <form method="POST" action="/admin/post-delete/{{ post.id }}" style="margin: 0;"
+                          onsubmit='return confirm({{ _("confirm_delete") | tojson }});'>
+                        <button type="submit" style="background: #fee2e2; color: #991b1b; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 13px;">
+                            {{ _('btn_delete') }}
+                        </button>
+                    </form>
+                </td>
         </tr>
         {% else %}
         <tr>

@@ -5,6 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse, Response
+from core.settings import get_site_favicon, init_settings, settings_router
 from core.themes import theme_manager, THEMES_DIR
 from core.admin import admin_router
 from core.auth import auth_router
@@ -34,6 +36,7 @@ async def lifespan(app: FastAPI):
     logger.info(_("db_ready"))
 
     await init_installer()
+    await init_settings()
 
     await theme_manager.load_active_theme_from_db()
     plugin_manager.activate_all()
@@ -50,49 +53,59 @@ app = FastAPI(title="PyCMS", lifespan=lifespan)
 @app.middleware("http")
 async def language_middleware(request: Request, call_next):
     """
-    Este middleware se ejecuta en CADA petición que recibe PyCMS.
-    Detecta el idioma del visitante y lo guarda en su contexto local.
+    Detecta el idioma de la petición con el siguiente orden de prioridad:
+    1) ?lang=xx en la URL
+    2) Cookie pycms_lang
+    3) Cabecera Accept-Language del navegador
+    4) Idioma por defecto del sitio (translator.default_lang)
     """
-    # 1. Estrategia 1: Parámetro en la URL (ej: misitio.com/?lang=en)
-    lang = request.query_params.get("lang")
+    query_lang = request.query_params.get("lang")
+    lang = query_lang or request.cookies.get("pycms_lang")
 
-    # 2. Estrategia 2: Cabecera del navegador (Accept-Language)
     if not lang:
         accept_lang = request.headers.get("Accept-Language", "")
         if accept_lang:
-            # Los navegadores envían algo como: "es-ES,es;q=0.9,en;q=0.8"
-            # Extraemos el primer idioma principal ("es")
             lang = accept_lang.split(",")[0].split("-")[0]
 
-    # 3. Si no detectamos nada, usamos español por defecto
-    if not lang:
-        lang = "es"
+    lang = (lang or translator.default_lang).lower()
+    if lang not in translator.available_languages:
+        lang = translator.default_lang
 
-    # Establecemos el idioma para ESTA petición asíncrona
     token = current_lang.set(lang)
+    try:
+        response = await call_next(request)
+    finally:
+        current_lang.reset(token)
 
-    # Procesamos la petición (FastAPI hace su magia aquí, llamando a rutas, Jinja, etc.)
-    response = await call_next(request)
-
-    # Limpiamos el contexto al terminar (Buena práctica de memoria)
-    current_lang.reset(token)
+    # Guardar cookie DESPUÉS de obtener response si vino ?lang= válido en la URL
+    if query_lang and query_lang.lower() in translator.available_languages:
+        response.set_cookie(
+            "pycms_lang",
+            lang,
+            path="/",
+            max_age=60 * 60 * 24 * 365,
+            samesite="lax",
+        )
 
     return response
 
-# --- INCLUIMOS EL PANEL DE ADMINISTRACIÓN ---
-app.include_router(auth_router)
-app.include_router(admin_router)
+# Archivos estáticos
 app.mount("/themes", StaticFiles(directory=str(THEMES_DIR)), name="themes")
-
-# Servir fotos y videos subidos en /uploads/<archivo>
 app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
 
+# Routers del sistema y administración
 app.include_router(install_router)
 app.include_router(auth_router)
 app.include_router(admin_router)
-
-# Registrar router junto a admin_router
 app.include_router(media_router)
+app.include_router(settings_router)
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon_redirect():
+    favicon_url = get_site_favicon()
+    if favicon_url:
+        return RedirectResponse(url=favicon_url, status_code=302)
+    return Response(status_code=204)
 
 # Definimos una ruta que capture cualquier path, ej: midominio.com/mi-primer-post
 # Usamos {slug:path} para que también capture URLs con subniveles (ej: /categoria/mi-post)

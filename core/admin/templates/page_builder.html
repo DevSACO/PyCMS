@@ -20,18 +20,6 @@
         </div>
 
         <div class="flex items-center gap-3">
-            <!-- Selector de idioma en el Builder -->
-            {% if available_langs is defined %}
-            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg">
-                {% for code in available_langs() %}
-                <a href="?lang={{ code }}"
-                   class="px-2 py-0.5 rounded text-xs font-medium {% if get_lang() == code %}bg-blue-600 text-white{% else %}text-slate-300 hover:text-white{% endif %}">
-                    {{ code | upper }}
-                </a>
-                {% endfor %}
-            </div>
-            {% endif %}
-
             <!-- Color de acento global -->
             <select x-model="accent" class="bg-slate-800 border-slate-700 text-xs rounded-lg py-1 px-2 text-slate-200">
                 <option value="blue">{{ _('builder_accent_blue') }}</option>
@@ -51,6 +39,17 @@
                         class="px-3 py-1 rounded text-xs font-medium">{{ _('builder_mobile') }}</button>
             </div>
         </div>
+        {% if available_langs is defined %}
+        <select aria-label="Language"
+                @change="changeLang($event.target.value)"
+                class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 cursor-pointer focus:outline-none focus:border-blue-500">
+            {% for code in available_langs() %}
+                <option value="{{ code }}" {{ 'selected' if get_lang() == code else '' }}>
+                    🌐 {{ lang_name(code) if lang_name is defined else (code | upper) }}
+                </option>
+            {% endfor %}
+        </select>
+        {% endif %}
 
         <button type="button" @click="savePage()"
                 class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold">
@@ -185,11 +184,6 @@
                                 <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
                                 <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
                             </div>
-                        </template>
-
-                        <!-- Imagen de fondo (Hero) -->
-                        <template x-if="sec.type === 'hero'">
-                            <input type="text" x-model="sec.data.bgImage" placeholder="{{ _('builder_ph_bg_image') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
                         </template>
 
                         <!-- Video -->
@@ -419,6 +413,15 @@
                     this.mediaModal.onSelect(item.url, item.media_type);
                 }
                 this.mediaModal.open = false;
+            },
+
+            async changeLang(code) {
+                const fd = new FormData();
+                fd.append("lang", code);
+                await fetch("/admin/settings/lang", { method: "POST", body: fd });
+                const u = new URL(window.location.href);
+                u.searchParams.set("lang", code);
+                window.location.assign(u.toString());
             },
 
             autoSlug() {

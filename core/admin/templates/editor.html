@@ -1,336 +1,418 @@
-{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="{{ get_lang() }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.ico">
+    <title>{{ _('editor_edit_post') if post else _('editor_new_post') }} | PyCMS Editor</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <style>
+        /* Ajustes visuales para que Editor.js luzca limpio en el lienzo */
+        .codex-editor__redactor { padding-bottom: 120px !important; }
+        .ce-block__content, .ce-toolbar__content { max-width: 720px; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col">
 
-{% block content %}
-<style>
-    .editor-wrapper {
-        max-width: 850px;
-        margin: 0 auto;
-        background: #ffffff;
-        color: #1e1e1e;
-        padding: 24px;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-    .form-row {
-        margin-bottom: 16px;
-    }
-    .form-row label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 6px;
-        font-size: 14px;
-    }
-    .form-row input,
-    .form-row select {
-        width: 100%;
-        padding: 10px;
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        font-size: 15px;
-        box-sizing: border-box;
-    }
-    #editorjs {
-        border: 1px solid #cbd5e1;
-        border-radius: 6px;
-        min-height: 320px;
-        padding: 16px 24px;
-        background: #fafafa;
-        cursor: text;
-    }
-    .editor-error {
-        display: none;
-        background: #fee2e2;
-        color: #991b1b;
-        border-left: 4px solid #dc2626;
-        padding: 12px;
-        margin-bottom: 16px;
-        border-radius: 4px;
-        font-family: monospace;
-        font-size: 13px;
-    }
-    .btn-save {
-        background: #2271b1;
-        color: #ffffff;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 6px;
-        font-size: 15px;
-        cursor: pointer;
-    }
-    .btn-save:hover {
-        background: #135e96;
-    }
-</style>
-
-<div class="editor-wrapper">
-    <h2>{{ "Editar entrada" if post else "Nueva entrada" }}</h2>
-
-    <!-- Diagnóstico visible en caso de error de carga -->
-    <div id="editor-error" class="editor-error"></div>
-
-    <form id="builder-form" method="POST"
-          action="{{ '/admin/post-edit/' ~ post.id if post else '/admin/post-create' }}">
-
-        <div class="form-row">
-            <label for="title">Título</label>
-            <input type="text" id="title" name="title"
-                   value="{{ post.title if post else '' }}" required>
+    <!-- Barra superior estilo Page Builder -->
+    <header class="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-4">
+            <a href="/admin/posts" class="text-sm text-slate-400 hover:text-white transition">
+                {{ _('builder_back') }}
+            </a>
+            <span class="font-semibold text-white">
+                PyCMS Post Editor
+            </span>
+            <span class="hidden sm:inline-block text-xs px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800/60">
+                {{ _('editor_edit_post') if post else _('editor_new_post') }}
+            </span>
         </div>
 
-        <div class="form-row">
-            <label for="slug">Slug (URL)</label>
-            <input type="text" id="slug" name="slug"
-                   value="{{ post.slug if post else '' }}" required>
-        </div>
-
-        <div class="form-row">
-            <label for="post_type">Tipo de contenido</label>
-            <select id="post_type" name="post_type">
-                <option value="post" {{ 'selected' if post and post.post_type == 'post' else '' }}>Entrada (post)</option>
-                <option value="page" {{ 'selected' if post and post.post_type == 'page' else '' }}>Página (page)</option>
+        <div class="flex items-center gap-3">
+            {% if available_langs is defined %}
+            <select id="editor-lang-select" aria-label="Language"
+                    class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 cursor-pointer focus:outline-none focus:border-blue-500">
+                {% for code in available_langs() %}
+                    <option value="{{ code }}" {{ 'selected' if get_lang() == code else '' }}>
+                        🌐 {{ lang_name(code) if lang_name is defined else (code | upper) }}
+                    </option>
+                {% endfor %}
             </select>
+            {% endif %}
+
+            <button type="button" id="btn-save-post"
+                    class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold transition cursor-pointer">
+                {{ _('btn_save') }}
+            </button>
         </div>
+    </header>
 
-        <div class="form-row">
-            <label>Contenido</label>
-            <div id="editorjs"></div>
-        </div>
+    <!-- Cuerpo dividido: Metadatos (Izquierda) + Lienzo de escritura (Derecha) -->
+    <div class="flex flex-1 overflow-hidden">
 
-        <!-- Campos ocultos que recibe FastAPI -->
-        <input type="hidden" id="content" name="content" value="">
-        <input type="hidden" id="blocks_json" name="blocks_json" value="{}">
+        <!-- Panel izquierdo -->
+        <aside class="w-80 bg-slate-900 border-r border-slate-800 overflow-y-auto p-4 space-y-5 shrink-0">
+            <form id="post-form" method="POST"
+                  action="{{ '/admin/post-edit/' ~ post.id if post else '/admin/post-create' }}"
+                  class="space-y-4">
 
-        <button type="submit" class="btn-save">Guardar</button>
-    </form>
-</div>
+                <div class="space-y-3 bg-slate-800/60 p-3.5 rounded-xl border border-slate-700">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                        {{ _('builder_page_data') }}
+                    </h3>
 
-<!-- 1. Pasar datos desde Jinja2 de forma 100% segura (sin mezclar con JS) -->
-<script id="initial-blocks" type="application/json">
-    {{ (post.meta.blocks if post and post.meta and 'blocks' in post.meta else {}) | tojson }}
-</script>
-<script id="initial-html" type="application/json">
-    {{ (post.content if post and post.content else "") | tojson }}
-</script>
+                    <div>
+                        <label for="title" class="block text-xs text-slate-300 mb-1">
+                            {{ _('col_title') }}
+                        </label>
+                        <input type="text" id="title" name="title"
+                               value="{{ post.title if post else '' }}" required
+                               placeholder="{{ _('col_title') }}"
+                               class="w-full bg-slate-950 border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-white focus:border-blue-500 focus:ring-blue-500">
+                    </div>
 
-<!-- Núcleo de Editor.js -->
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@2.30.7/dist/editorjs.umd.min.js"></script>
+                    <div>
+                        <label for="slug" class="block text-xs text-slate-300 mb-1">
+                            {{ _('col_slug') }}
+                        </label>
+                        <input type="text" id="slug" name="slug"
+                               value="{{ post.slug if post else '' }}" required
+                               placeholder="mi-articulo"
+                               class="w-full bg-slate-950 border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-mono text-white focus:border-blue-500 focus:ring-blue-500">
+                    </div>
+                </div>
 
-<!-- Bloques de estructura y texto -->
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/header@2.8.8/dist/header.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/list@1.10.0/dist/list.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/checklist@1.6.0/dist/checklist.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/quote@2.7.6/dist/quote.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/warning@1.4.1/dist/warning.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2/dist/delimiter.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/table@2.4.3/dist/table.umd.min.js"></script>
+                <!-- Campos ocultos requeridos por FastAPI (sin mostrar Content Type) -->
+                <input type="hidden" name="post_type" value="{{ post.post_type if post else 'post' }}">
+                <input type="hidden" id="content" name="content" value="">
+                <input type="hidden" id="blocks_json" name="blocks_json" value="{}">
+            </form>
 
-<!-- Código, multimedia y HTML -->
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/code@2.9.3/dist/code.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/raw@2.5.0/dist/raw.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/simple-image@1.6.0/dist/simple-image.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/embed@2.7.6/dist/embed.umd.min.js"></script>
+            <!-- Caja de errores de diagnóstico (oculta por defecto) -->
+            <div id="editor-error"
+                 class="hidden bg-red-950/70 border border-red-800 text-red-200 text-xs font-mono p-3 rounded-lg">
+            </div>
 
-<!-- Herramientas en línea (Inline Toolbar) -->
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/marker@1.4.0/dist/marker.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/inline-code@1.5.1/dist/inline-code.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@editorjs/underline@1.2.1/dist/underline.umd.min.js"></script>
+            {% if post %}
+            <div class="pt-2 border-t border-slate-800">
+                <a href="/{{ post.slug }}" target="_blank"
+                   class="block w-full text-center bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium py-2 rounded-lg transition">
+                    ↗ /{{ post.slug }}
+                </a>
+            </div>
+            {% endif %}
+        </aside>
 
+        <!-- Panel derecho: Hoja de redacción Editor.js -->
+        <main class="flex-1 bg-slate-950 overflow-y-auto p-6 md:p-10 flex justify-center">
+            <div class="w-full max-w-4xl bg-white text-slate-900 rounded-2xl border border-slate-800 shadow-2xl p-6 md:p-12 h-fit min-h-full">
+                <h1 id="live-title-preview"
+                    class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-6 pb-4 border-b border-slate-100 empty:hidden">
+                    {{ post.title if post else '' }}
+                </h1>
+                <div id="editorjs" class="min-h-[420px]"></div>
+            </div>
+        </main>
+    </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-    const errorBox = document.getElementById("editor-error");
-
-    function showError(msg) {
-        console.error("[PyCMS Editor]", msg);
-        errorBox.textContent = msg;
-        errorBox.style.display = "block";
-    }
-
-    // Verificar que los scripts del CDN realmente cargaron
-    if (typeof EditorJS === "undefined") {
-        showError("Error: EditorJS no se cargó desde el CDN. Revisa la pestaña Network/Console (F12) o bloqueadores de contenido.");
-        return;
-    }
-
-    // Leer datos iniciales de forma segura
-    let initialData = {};
-    try {
-        const rawBlocks = JSON.parse(document.getElementById("initial-blocks").textContent || "{}");
-        const rawHtml = JSON.parse(document.getElementById("initial-html").textContent || '""');
-
-        if (rawBlocks && Array.isArray(rawBlocks.blocks) && rawBlocks.blocks.length > 0) {
-            initialData = rawBlocks;
-        } else if (rawHtml && rawHtml.trim() !== "") {
-            // Fallback si el post solo tenía HTML plano (ej. creado por seed.py)
-            initialData = {
-                blocks: [
-                    { type: "paragraph", data: { text: rawHtml } }
-                ]
-            };
-        }
-    } catch (err) {
-        showError("Error leyendo los bloques iniciales: " + err.message);
-    }
-
-    function escapeHtml(str) {
-        return String(str || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
-    }
-
-    // Conversor simple y sin dependencias de bloques a HTML
-    function blocksToHtml(blocks) {
-        return blocks.map(block => {
-            const d = block.data || {};
-            switch (block.type) {
-                case "header":
-                    const level = d.level || 2;
-                    return `<h${level}>${d.text || ""}</h${level}>`;
-
-                case "paragraph":
-                    return `<p>${d.text || ""}</p>`;
-
-                case "list":
-                    const tag = d.style === "ordered" ? "ol" : "ul";
-                    const items = (d.items || []).map(i => `<li>${i}</li>`).join("");
-                    return `<${tag}>${items}</${tag}>`;
-
-                case "checklist":
-                    const checks = (d.items || []).map(i =>
-                        `<li><input type="checkbox" disabled ${i.checked ? "checked" : ""}> ${i.text || ""}</li>`
-                    ).join("");
-                    return `<ul class="pycms-checklist" style="list-style:none;padding-left:0;">${checks}</ul>`;
-
-                case "quote":
-                    const caption = d.caption ? `<cite>— ${d.caption}</cite>` : "";
-                    return `<blockquote class="pycms-quote"><p>${d.text || ""}</p>${caption}</blockquote>`;
-
-                case "warning":
-                    return `<div class="pycms-warning"><strong>${d.title || ""}</strong><p>${d.message || ""}</p></div>`;
-
-                case "delimiter":
-                    return `<hr class="pycms-delimiter">`;
-
-                case "table":
-                    const rows = (d.content || []).map((row, idx) => {
-                        const cellTag = (d.withHeadings && idx === 0) ? "th" : "td";
-                        const cells = row.map(c => `<${cellTag}>${c}</${cellTag}>`).join("");
-                        return `<tr>${cells}</tr>`;
-                    }).join("");
-                    return `<table class="pycms-table"><tbody>${rows}</tbody></table>`;
-
-                case "code":
-                    return `<pre class="pycms-code"><code>${escapeHtml(d.code)}</code></pre>`;
-
-                case "raw":
-                    return d.html || "";
-
-                case "image":
-                    const imgCap = d.caption ? `<figcaption>${d.caption}</figcaption>` : "";
-                    return `<figure class="pycms-image"><img src="${escapeHtml(d.url)}" alt="${escapeHtml(d.caption)}">${imgCap}</figure>`;
-
-                case "embed":
-                    const embedCap = d.caption ? `<figcaption>${d.caption}</figcaption>` : "";
-                    return `<figure class="pycms-embed"><iframe src="${escapeHtml(d.embed)}" width="${d.width || 580}" height="${d.height || 320}" frameborder="0" allowfullscreen></iframe>${embedCap}</figure>`;
-
-                default:
-                    return "";
-            }
-        }).join("\n");
-    }
-
-    // Inicializar Editor.js
-    let editor;
-    try {
-        editor = new EditorJS({
-            holder: "editorjs",
-            placeholder: "Escribe aquí tu contenido...",
-            data: initialData,
-            tools: {
-                header: {
-                    class: Header,
-                    inlineToolbar: true,
-                    config: { levels: [2, 3, 4], defaultLevel: 2 }
-                },
-                list: {
-                    class: List,
-                    inlineToolbar: true
-                },
-                checklist: {
-                    class: Checklist,
-                    inlineToolbar: true
-                },
-                quote: {
-                    class: Quote,
-                    inlineToolbar: true,
-                    config: {
-                        quotePlaceholder: "Escribe una cita...",
-                        captionPlaceholder: "Autor de la cita"
+    <!-- Datos iniciales e i18n desde Jinja2 -->
+    <script id="initial-blocks" type="application/json">
+        {{ (post.meta.blocks if post and post.meta and 'blocks' in post.meta else {}) | tojson }}
+    </script>
+    <script id="initial-html" type="application/json">
+        {{ (post.content if post and post.content else "") | tojson }}
+    </script>
+    <script id="is-editing-flag" type="application/json">
+        {{ (true if post else false) | tojson }}
+    </script>
+    <script id="editor-i18n" type="application/json">
+    {{ {
+        "placeholder": _("editor_placeholder"),
+        "quotePlaceholder": _("editor_quote_ph"),
+        "captionPlaceholder": _("editor_caption_ph"),
+        "warningTitlePh": _("editor_warning_title_ph"),
+        "warningMsgPh": _("editor_warning_msg_ph"),
+        "alertRequired": _("builder_alert_required"),
+        "messages": {
+            "ui": {
+                "blockTunes": {
+                    "toggler": {
+                        "Click to tune": _("ejs_click_to_tune"),
+                        "or drag to move": _("ejs_drag_to_move")
                     }
                 },
-                warning: {
-                    class: Warning,
-                    inlineToolbar: true,
-                    config: {
-                        titlePlaceholder: "Título del aviso",
-                        messagePlaceholder: "Mensaje..."
+                "inlineToolbar": {
+                    "converter": {
+                        "Convert to": _("ejs_convert_to")
                     }
                 },
-                delimiter: Delimiter,
-                table: {
-                    class: Table,
-                    inlineToolbar: true,
-                    config: { rows: 2, cols: 3 }
-                },
-                code: CodeTool,
-                raw: RawTool,
-                image: SimpleImage,
-                embed: {
-                    class: Embed,
-                    config: {
-                        services: {
-                            youtube: true,
-                            vimeo: true,
-                            codepen: true,
-                            github: true
-                        }
+                "toolbar": {
+                    "toolbox": {
+                        "Add": _("ejs_add")
                     }
                 },
-                // Herramientas en línea (aparecen al seleccionar texto)
-                marker: {
-                    class: Marker,
-                    shortcut: "CMD+SHIFT+M"
-                },
-                inlineCode: {
-                    class: InlineCode,
-                    shortcut: "CMD+SHIFT+C"
-                },
-                underline: Underline
+                "popover": {
+                    "Filter": _("ejs_filter"),
+                    "Nothing found": _("ejs_nothing_found")
+                }
             },
-            onReady: () => {
-                console.log("✅ Editor.js inicializado correctamente.");
+            "toolNames": {
+                "Text": _("ejs_tool_text"),
+                "Heading": _("ejs_tool_heading"),
+                "List": _("ejs_tool_list"),
+                "Checklist": _("ejs_tool_checklist"),
+                "Quote": _("ejs_tool_quote"),
+                "Warning": _("ejs_tool_warning"),
+                "Code": _("ejs_tool_code"),
+                "Delimiter": _("ejs_tool_delimiter"),
+                "Raw HTML": _("ejs_tool_raw"),
+                "Table": _("ejs_tool_table"),
+                "Link": _("ejs_tool_link"),
+                "Marker": _("ejs_tool_marker"),
+                "Bold": _("ejs_tool_bold"),
+                "Italic": _("ejs_tool_italic"),
+                "InlineCode": _("ejs_tool_inline_code"),
+                "Underline": _("ejs_tool_underline"),
+                "Image": _("ejs_tool_image")
+            },
+            "tools": {
+                "warning": {
+                    "Title": _("editor_warning_title_ph"),
+                    "Message": _("editor_warning_msg_ph")
+                },
+                "link": {
+                    "Add a link": _("ejs_add_link")
+                },
+                "stub": {
+                    "The block can not be displayed correctly.": _("ejs_stub_error")
+                }
+            },
+            "blockTunes": {
+                "delete": {
+                    "Delete": _("btn_delete"),
+                    "Click to delete": _("ejs_click_to_delete")
+                },
+                "moveUp": {
+                    "Move up": _("ejs_move_up")
+                },
+                "moveDown": {
+                    "Move down": _("ejs_move_down")
+                }
+            }
+        }
+    } | tojson }}
+    </script>
+
+    <!-- Núcleo y suite de bloques Editor.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/editorjs@2.30.7/dist/editorjs.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/header@2.8.8/dist/header.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/list@1.10.0/dist/list.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/checklist@1.6.0/dist/checklist.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/quote@2.7.6/dist/quote.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/warning@1.4.1/dist/warning.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/delimiter@1.4.2/dist/delimiter.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/table@2.4.3/dist/table.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/code@2.9.3/dist/code.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/raw@2.5.0/dist/raw.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/simple-image@1.6.0/dist/simple-image.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/embed@2.7.6/dist/embed.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/marker@1.4.0/dist/marker.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/inline-code@1.5.1/dist/inline-code.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@editorjs/underline@1.2.1/dist/underline.umd.min.js"></script>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const errorBox = document.getElementById("editor-error");
+        const titleInput = document.getElementById("title");
+        const slugInput = document.getElementById("slug");
+        const titlePreview = document.getElementById("live-title-preview");
+        const isEditing = JSON.parse(document.getElementById("is-editing-flag").textContent || "false");
+        const editorI18n = JSON.parse(document.getElementById("editor-i18n").textContent || "{}");
+
+        // Cambio de idioma desde la barra superior
+        const langSelect = document.getElementById("editor-lang-select");
+        if (langSelect) {
+            langSelect.addEventListener("change", async (e) => {
+                const fd = new FormData();
+                fd.append("lang", e.target.value);
+                await fetch("/admin/settings/lang", { method: "POST", body: fd });
+                const u = new URL(window.location.href);
+                u.searchParams.set("lang", e.target.value);
+                window.location.assign(u.toString());
+            });
+        }
+
+        // Vista previa del título + auto-slug al crear una entrada nueva
+        titleInput.addEventListener("input", () => {
+            titlePreview.textContent = titleInput.value;
+            if (!isEditing) {
+                slugInput.value = titleInput.value.toLowerCase()
+                    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
             }
         });
-    } catch (err) {
-        showError("Error inicializando EditorJS: " + err.message);
-        return;
-    }
 
-    // Interceptar el envío del formulario para esperar a editor.save()
-    const form = document.getElementById("post-form");
-    form.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        try {
-            const outputData = await editor.save();
-            document.getElementById("blocks_json").value = JSON.stringify(outputData);
-            document.getElementById("content").value = blocksToHtml(outputData.blocks || []);
-            form.submit();
-        } catch (err) {
-            showError("Error al guardar los bloques: " + err.message);
+        function showError(msg) {
+            console.error("[PyCMS Editor]", msg);
+            errorBox.textContent = msg;
+            errorBox.classList.remove("hidden");
         }
+
+        if (typeof EditorJS === "undefined") {
+            showError("Error: EditorJS no se cargó desde el CDN.");
+            return;
+        }
+
+        // Leer datos iniciales de forma segura
+        let initialData = {};
+        try {
+            const rawBlocks = JSON.parse(document.getElementById("initial-blocks").textContent || "{}");
+            const rawHtml = JSON.parse(document.getElementById("initial-html").textContent || '""');
+
+            if (rawBlocks && Array.isArray(rawBlocks.blocks) && rawBlocks.blocks.length > 0) {
+                initialData = rawBlocks;
+            } else if (rawHtml && rawHtml.trim() !== "") {
+                initialData = { blocks: [{ type: "paragraph", data: { text: rawHtml } }] };
+            }
+        } catch (err) {
+            showError("Error leyendo los bloques iniciales: " + err.message);
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function blocksToHtml(blocks) {
+            return blocks.map(block => {
+                const d = block.data || {};
+                switch (block.type) {
+                    case "header":
+                        return `<h${d.level || 2}>${d.text || ""}</h${d.level || 2}>`;
+                    case "paragraph":
+                        return `<p>${d.text || ""}</p>`;
+                    case "list": {
+                        const tag = d.style === "ordered" ? "ol" : "ul";
+                        const items = (d.items || []).map(i => `<li>${i}</li>`).join("");
+                        return `<${tag}>${items}</${tag}>`;
+                    }
+                    case "checklist": {
+                        const checks = (d.items || []).map(i =>
+                            `<li><input type="checkbox" disabled ${i.checked ? "checked" : ""}> ${i.text || ""}</li>`
+                        ).join("");
+                        return `<ul class="pycms-checklist" style="list-style:none;padding-left:0;">${checks}</ul>`;
+                    }
+                    case "quote": {
+                        const caption = d.caption ? `<cite>— ${d.caption}</cite>` : "";
+                        return `<blockquote class="pycms-quote"><p>${d.text || ""}</p>${caption}</blockquote>`;
+                    }
+                    case "warning":
+                        return `<div class="pycms-warning"><strong>${d.title || ""}</strong><p>${d.message || ""}</p></div>`;
+                    case "delimiter":
+                        return `<hr class="pycms-delimiter">`;
+                    case "table": {
+                        const rows = (d.content || []).map((row, idx) => {
+                            const cellTag = (d.withHeadings && idx === 0) ? "th" : "td";
+                            const cells = row.map(c => `<${cellTag}>${c}</${cellTag}>`).join("");
+                            return `<tr>${cells}</tr>`;
+                        }).join("");
+                        return `<table class="pycms-table"><tbody>${rows}</tbody></table>`;
+                    }
+                    case "code":
+                        return `<pre class="pycms-code"><code>${escapeHtml(d.code)}</code></pre>`;
+                    case "raw":
+                        return d.html || "";
+                    case "image": {
+                        const imgCap = d.caption ? `<figcaption>${d.caption}</figcaption>` : "";
+                        return `<figure class="pycms-image"><img src="${escapeHtml(d.url)}" alt="${escapeHtml(d.caption)}">${imgCap}</figure>`;
+                    }
+                    case "embed": {
+                        const embedCap = d.caption ? `<figcaption>${d.caption}</figcaption>` : "";
+                        return `<figure class="pycms-embed"><iframe src="${escapeHtml(d.embed)}" width="${d.width || 580}" height="${d.height || 320}" frameborder="0" allowfullscreen></iframe>${embedCap}</figure>`;
+                    }
+                    default:
+                        return "";
+                }
+            }).join("\n");
+        }
+
+        // Inicializar Editor.js (una sola instancia con i18n completo)
+        let editor;
+        try {
+            editor = new EditorJS({
+                holder: "editorjs",
+                placeholder: editorI18n.placeholder || "...",
+                data: initialData,
+                i18n: {
+                    messages: editorI18n.messages || {}
+                },
+                tools: {
+                    header: { class: Header, inlineToolbar: true, config: { levels: [2, 3, 4], defaultLevel: 2 } },
+                    list: { class: List, inlineToolbar: true },
+                    checklist: { class: Checklist, inlineToolbar: true },
+                    quote: {
+                        class: Quote,
+                        inlineToolbar: true,
+                        config: {
+                            quotePlaceholder: editorI18n.quotePlaceholder,
+                            captionPlaceholder: editorI18n.captionPlaceholder
+                        }
+                    },
+                    warning: {
+                        class: Warning,
+                        inlineToolbar: true,
+                        config: {
+                            titlePlaceholder: editorI18n.warningTitlePh,
+                            messagePlaceholder: editorI18n.warningMsgPh
+                        }
+                    },
+                    delimiter: Delimiter,
+                    table: { class: Table, inlineToolbar: true, config: { rows: 2, cols: 3 } },
+                    code: CodeTool,
+                    raw: RawTool,
+                    image: SimpleImage,
+                    embed: {
+                        class: Embed,
+                        config: { services: { youtube: true, vimeo: true, codepen: true, github: true } }
+                    },
+                    marker: { class: Marker, shortcut: "CMD+SHIFT+M" },
+                    inlineCode: { class: InlineCode, shortcut: "CMD+SHIFT+C" },
+                    underline: Underline
+                }
+            });
+        } catch (err) {
+            showError("Error inicializando EditorJS: " + err.message);
+            return;
+        }
+
+        // Guardar desde el botón de la barra superior o Enter en el formulario
+        const form = document.getElementById("post-form");
+        const saveBtn = document.getElementById("btn-save-post");
+
+        async function handleSave() {
+            if (!titleInput.value.trim() || !slugInput.value.trim()) {
+                alert(editorI18n.alertRequired || "Completa el título y el slug.");
+                return;
+            }
+            try {
+                const outputData = await editor.save();
+                document.getElementById("blocks_json").value = JSON.stringify(outputData);
+                document.getElementById("content").value = blocksToHtml(outputData.blocks || []);
+                form.submit();
+            } catch (err) {
+                showError("Error al guardar los bloques: " + err.message);
+            }
+        }
+
+        saveBtn.addEventListener("click", handleSave);
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            handleSave();
+        });
     });
-});
-</script>
-{% endblock %}
+    </script>
+</body>
+</html>

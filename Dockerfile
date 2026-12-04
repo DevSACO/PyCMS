@@ -5,7 +5,7 @@ FROM python:3.15-slim-bookworm
 LABEL org.opencontainers.image.title="PyCMS" \
       org.opencontainers.image.description="CMS asíncrono ligero con FastAPI, PostgreSQL, Redis, Editor.js, Alpine.js y Tailwind CSS" \
       org.opencontainers.image.source="https://github.com/DevSACO/PyCMS" \
-      org.opencontainers.image.version="1.0.0"
+      org.opencontainers.image.version="0.2612.04.0"
 
 # Evita archivos .pyc y fuerza salida de logs en tiempo real
 ENV PYTHONDONTWRITEBYTECODE=1 \

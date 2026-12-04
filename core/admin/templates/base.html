@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.ico">
     <title>{% block title %}PyCMS Admin{% endblock %}</title>
     <style>
         /* Variables de colores al estilo WordPress */
@@ -37,7 +38,67 @@
             height: 100%; display: inline-flex; align-items: center; 
         }
         .admin-topbar a:hover { background: rgba(255,255,255,0.1); }
-        
+
+        /* Menú desplegable en Barra Superior */
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+        .topbar-dropdown {
+            position: relative;
+            height: 100%;
+            display: inline-flex;
+            align-items: center;
+        }
+        .topbar-dropdown-btn {
+            background: transparent;
+            border: none;
+            color: var(--wp-text-light);
+            padding: 0 15px;
+            height: 100%;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .topbar-dropdown:hover .topbar-dropdown-btn,
+        .topbar-dropdown:focus-within .topbar-dropdown-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #72aee6;
+        }
+        .topbar-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            min-width: 220px;
+            background: var(--wp-topbar-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 0 0 4px 4px;
+            padding: 4px 0;
+            z-index: 10000;
+        }
+        .topbar-dropdown:hover .topbar-dropdown-menu,
+        .topbar-dropdown:focus-within .topbar-dropdown-menu {
+            display: block;
+        }
+        .topbar-dropdown-menu a {
+            display: block;
+            height: auto;
+            padding: 9px 15px;
+            white-space: nowrap;
+            font-size: 13px;
+            color: var(--wp-text-light);
+        }
+        .topbar-dropdown-menu a:hover {
+            background: var(--wp-hover);
+            color: #72aee6;
+        }
+
         /* Panel Lateral */
         .admin-sidebar { 
             position: fixed; top: var(--topbar-height); left: 0; bottom: 0; 
@@ -75,17 +136,22 @@
 <body>
     <!-- Barra Superior Fija -->
     <div class="admin-topbar">
-        <div>
+        <div class="topbar-left">
             <a href="/" target="_blank">🏠 {{ _('menu_site') }}</a>
-            <a href="/admin/post-create">➕ {{ _('menu_add_new') }}</a>
+
+            {% if request.url.path.rstrip('/') == '/admin/posts' %}
+            <div class="topbar-dropdown">
+                <button type="button" class="topbar-dropdown-btn">
+                    ➕ {{ _('menu_add_new') }} ▾
+                </button>
+                <div class="topbar-dropdown-menu">
+                    <a href="/admin/post-create">📝 {{ _('menu_new_post') }}</a>
+                    <a href="/admin/page-builder">🎨 {{ _('menu_new_page') }}</a>
+                </div>
+            </div>
+            {% endif %}
         </div>
-        <div style="display: flex; align-items: center;">
-            {% for code in available_langs() %}
-                <a href="?lang={{ code }}"
-                   style="{% if get_lang() == code %}font-weight:bold; color:#72aee6;{% endif %}">
-                   🌐 {{ code | upper }}
-                </a>
-            {% endfor %}
+        <div style="display: flex; align-items: center; height: 100%;">
             <a href="/logout">🚪 {{ _('menu_logout') }}</a>
         </div>
     </div>
@@ -98,6 +164,7 @@
             <li><a href="/admin/page-builder">🎨 {{ _('menu_new_page') }}</a></li>
             <li><a href="/admin/themes">🖌️ {{ _('menu_themes') }}</a></li>
             <li><a href="/admin/media">🖼️ {{ _('menu_media') }}</a></li>
+            <li><a href="/admin/settings">⚙️ {{ _('menu_settings') }}</a></li>
         </ul>
     </div>
 

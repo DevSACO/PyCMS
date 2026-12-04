@@ -33,6 +33,7 @@ admin_templates = Jinja2Templates(directory="core/admin/templates")
 admin_templates.env.globals["_"] = _
 admin_templates.env.globals["get_lang"] = translator.get_lang
 admin_templates.env.globals["available_langs"] = lambda: translator.available_languages
+admin_templates.env.globals["lang_name"] = translator.get_lang_name
 
 def normalize_slug(raw_slug: str) -> str:
     """Valida y normaliza slugs usando re.prefixmatch() de Python 3.15."""
