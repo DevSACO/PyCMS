@@ -1,5 +1,5 @@
 # Imagen oficial de Python 3.15 (estable en cualquier CPU)
-FROM python:3.15-slim-bookworm
+FROM python:3.15-slim
 
 # Metadatos OCI estándar (se muestran en Docker Hub)
 LABEL org.opencontainers.image.title="PyCMS" \
@@ -16,10 +16,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Instalar dependencias primero (aprovecha la caché de capas de Docker)
+# Parchear paquetes del SO disponibles e instalar dependencias de Python
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y pip setuptools wheel \
+    && rm -rf /root/.cache/pip /tmp/* /var/tmp/*
 
 # Copiar el código de PyCMS
 COPY . .
