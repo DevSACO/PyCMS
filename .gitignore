@@ -1,7 +1,6 @@
 # Python
 __pycache__/
 core/__pycache__/
-content/uploads/
 *.py[cod]
 *$py.class
 *.egg-info/
@@ -27,3 +26,16 @@ logs/
 .DS_Store
 .vscode/
 .idea/
+
+# Imágenes
+*.apng
+*.png
+*.jpeg
+*.jpg
+*.webp
+*.gif
+
+# Vídeos
+*.mkv
+*.mp4
+*.webm
