@@ -16,6 +16,18 @@ El proyecto utiliza un esquema de versionado `MAJOR.YYMM.DD.REV` (ej. `0.2611.30
 
 ---
 
+## [0.2612.07.0] - 2026-12-07 (Beta)
+
+### Added (Añadido)
+- **Page Builder — Reordenamiento Drag & Drop:** Se habilitó arrastrar y soltar (`draggable`, `onSectionDragStart`, `onSectionDragOver`, `onSectionDragLeave`, `onSectionDrop`, `onSectionDragEnd`) con asa `⋮⋮` en la pila de secciones, conservando los botones `↑`, `↓` y `✕`.
+- **Page Builder — Fondos personalizados por sección:** Se añadieron controles de color de fondo (`bgColor` con selector de color y limpieza), imagen/GIF/WebP animado de fondo (`sectionBgUrl`) y opacidad (`sectionBgOpacity`) con capa absoluta (`renderSectionBgLayer`) y contenido en `relative z-10`.
+- **Page Builder — Color de texto y tipografía por sección:** Se incorporaron controles de color de texto (`textColor`) y familia tipográfica (`fontFamily`: sistema sans, Inter/sans moderna, serif editorial, monospace) para evitar pérdida de contraste sobre fondos oscuros o claros.
+- **Tema `default`:** Se registró `style.css` en `styles.internal` de `content/themes/default/theme.json` para su inyección automática vía `wp_head()`.
+
+### Fixed (Corregido)
+- **Renderizado de entradas y temas:** Se activó `prose max-w-none` en `.pycms-content` dentro de `single.html` y se reforzaron estilos tipográficos (`<ol>`, `<ul>`, citas, tablas y separadores) en `style.css`.
+- **Page Builder — Consistencia de secciones:** Se corrigieron referencias de estilo (`secStyle`), posicionamiento de `renderSectionBgLayer(d)`, `relative overflow-hidden` y contraste heredado (`text-inherit`) en `navbar`, `hero`, `cta`, `features`, `video`, `map`, `faq`, `testimonials`, `carousel`, `table`, `split_media`, `contact`, `gallery` y `footer`.
+
 ## [0.2612.04.0] - 2026-12-04
 
 ### Añadido

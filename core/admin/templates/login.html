@@ -1,107 +1,21 @@
 <!DOCTYPE html>
-<html lang="{{ get_lang() }}">
+<html lang="{{ get_lang() if get_lang is defined else 'es' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/favicon.ico">
     <title>{{ _('login_title') }} | PyCMS</title>
-    <style>
-        body {
-            background-color: #f0f0f1;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-        }
-        .login-box {
-            background: #fff;
-            padding: 30px;
-            width: 100%;
-            max-width: 320px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.13);
-            border: 1px solid #c3c4c7;
-            border-radius: 4px;
-        }
-        .login-logo {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-        .login-logo h1 {
-            font-size: 28px;
-            color: #3c434a;
-            margin: 0;
-            font-weight: 400;
-        }
-        .form-group {
-            margin-bottom: 15px;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #3c434a;
-            font-size: 14px;
-        }
-        input[type="text"], input[type="password"] {
-            width: 100%;
-            padding: 8px 12px;
-            border: 1px solid #8c8f94;
-            border-radius: 3px;
-            font-size: 20px;
-            box-sizing: border-box;
-        }
-        input[type="text"]:focus, input[type="password"]:focus {
-            border-color: #2271b1;
-            box-shadow: 0 0 0 1px #2271b1;
-            outline: none;
-        }
-        .btn-login {
-            background: #2271b1;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 3px;
-            cursor: pointer;
-            font-size: 14px;
-            width: 100%;
-            margin-top: 10px;
-        }
-        .btn-login:hover {
-            background: #135e96;
-        }
-        .error-msg {
-            background: #fce4e4;
-            border-left: 4px solid #d63638;
-            padding: 10px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            color: #3c434a;
-        }
-        .lang-switch {
-            text-align: center;
-            margin-top: 14px;
-            font-size: 12px;
-        }
-        .lang-switch a {
-            color: #666;
-            text-decoration: none;
-            margin: 0 6px;
-        }
-        .lang-switch a.active {
-            color: #2271b1;
-            font-weight: 700;
-        }
-    </style>
+    <link rel="stylesheet" href="/admin/static/admin.css">
 </head>
-<body>
-    <div>
+<body class="login-page">
+    <div class="login-shell">
         <div class="login-logo">
             <h1>PyCMS</h1>
         </div>
 
-        <div class="login-box">
+        <main class="login-box">
             {% if error %}
-            <div class="error-msg">
+            <div class="notice-error" role="alert">
                 <strong>{{ _('error_label') }}</strong> {{ error }}
             </div>
             {% endif %}
@@ -115,22 +29,22 @@
                     <label for="password">{{ _('login_pass') }}</label>
                     <input type="password" name="password" id="password" required autocomplete="current-password">
                 </div>
-                <button type="submit" class="btn-login">{{ _('login_btn') }}</button>
+                <button type="submit" class="btn btn-primary btn-login">{{ _('login_btn') }}</button>
             </form>
-        </div>
+        </main>
 
-        <div style="text-align: center; margin-top: 20px;">
-            <a href="/" style="color: #666; text-decoration: none; font-size: 13px;">← {{ _('login_back') }}</a>
+        <div class="login-back">
+            <a href="/">← {{ _('login_back') }}</a>
         </div>
 
         {% if available_langs is defined %}
-        <div class="lang-switch">
+        <nav class="lang-switch" aria-label="Language">
             {% for code in available_langs() %}
                 <a href="?lang={{ code }}" class="{% if get_lang() == code %}active{% endif %}">
                     🌐 {{ code | upper }}
                 </a>
             {% endfor %}
-        </div>
+        </nav>
         {% endif %}
     </div>
 </body>

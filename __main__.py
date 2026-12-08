@@ -92,6 +92,7 @@ async def language_middleware(request: Request, call_next):
 # Archivos estáticos
 app.mount("/themes", StaticFiles(directory=str(THEMES_DIR)), name="themes")
 app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+app.mount("/admin/static", StaticFiles(directory="core/admin/static"), name="admin-static")
 
 # Routers del sistema y administración
 app.include_router(install_router)

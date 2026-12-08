@@ -4,707 +4,1493 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('builder_edit_page') if post else _('builder_new_page') }} | PyCMS Builder</title>
+    <link rel="stylesheet" href="/admin/static/admin.css">
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,container-queries"></script>
+    <style>
+        .builder-sidebar input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+        .builder-sidebar textarea,
+        .builder-sidebar select {
+            background-color: #020617;
+            color: #f8fafc;
+            border-color: #334155;
+        }
+
+        .builder-sidebar input::placeholder,
+        .builder-sidebar textarea::placeholder {
+            color: #64748b;
+            opacity: 1;
+        }
+
+        .builder-sidebar input:not([type="checkbox"]):not([type="range"]):not([type="color"]):focus,
+        .builder-sidebar textarea:focus,
+        .builder-sidebar select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px #3b82f6;
+        }
+
+        .admin-select-compact option,
+        .builder-sidebar select option {
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        .builder-tabs-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .builder-tab-card {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .builder-tab-card.is-expanded {
+            background: rgba(30, 41, 59, 0.88);
+            border-color: #3b82f6;
+            box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.45);
+        }
+
+        .builder-tab-card.is-dragging {
+            opacity: 0.45;
+        }
+
+        .builder-tab-card.is-drag-over {
+            border-top: 2px solid #3b82f6;
+        }
+
+        .builder-active-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-right: 6px;
+            min-width: 0;
+        }
+
+        .builder-drag-handle {
+            background: transparent;
+            border: 0;
+            color: #64748b;
+            cursor: grab;
+            padding: 4px 2px 4px 8px;
+            font-size: 13px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .builder-drag-handle:hover {
+            color: #e2e8f0;
+        }
+
+        .builder-drag-handle:active {
+            cursor: grabbing;
+            color: #60a5fa;
+        }
+
+        .builder-tab-trigger {
+            width: auto;
+            min-width: 0;
+            flex: 1 1 auto;
+            background: transparent;
+            border: 0;
+            padding: 9px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            text-align: left;
+            color: #e2e8f0;
+            overflow: hidden;
+        }
+
+        .builder-tab-card.is-expanded .builder-tab-trigger {
+            background: rgba(37, 99, 235, 0.16);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.25);
+        }
+
+        .builder-tab-main {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .builder-tab-caret {
+            font-size: 10px;
+            color: #94a3b8;
+            transition: transform 0.2s ease, color 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .builder-tab-card.is-expanded .builder-tab-caret {
+            transform: rotate(90deg);
+            color: #60a5fa;
+        }
+
+        .builder-tab-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #f8fafc;
+            flex-shrink: 0;
+        }
+
+        .builder-tab-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        .builder-active-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .builder-tab-body {
+            padding: 11px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .builder-color-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .builder-color-input {
+            width: 38px;
+            height: 32px;
+            padding: 2px;
+            border-radius: 6px;
+            border: 1px solid #334155;
+            background-color: #020617;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .builder-clear-btn {
+            background: rgba(15, 23, 42, 0.8);
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .builder-clear-btn:hover {
+            border-color: #60a5fa;
+            color: #ffffff;
+        }
+    </style>
+
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.14.8/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
-    <style>[x-cloak] { display: none !important; }</style>
 </head>
-<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden flex flex-col" x-data="pageBuilder()">
+<body class="editor-page" x-data="pageBuilder()">
 
-    <!-- Barra superior -->
-    <header class="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-4">
-            <a href="/admin/posts" class="text-sm text-slate-400 hover:text-white">{{ _('builder_back') }}</a>
-            <span class="font-semibold text-white">PyCMS Page Builder Pro</span>
+<header class="builder-topbar">
+    <div class="editor-topbar-group">
+        <a href="/admin/posts" class="editor-back">{{ _('builder_back') }}</a>
+        <span class="editor-brand">PyCMS Page Builder Pro</span>
+    </div>
+
+    <div class="builder-topbar-controls">
+        <select x-model="accent" aria-label="Accent color" class="admin-select-compact">
+            <option value="blue">{{ _('builder_accent_blue') }}</option>
+            <option value="indigo">{{ _('builder_accent_indigo') }}</option>
+            <option value="emerald">{{ _('builder_accent_emerald') }}</option>
+            <option value="rose">{{ _('builder_accent_rose') }}</option>
+            <option value="amber">{{ _('builder_accent_amber') }}</option>
+        </select>
+
+        <div class="builder-viewport-toggle">
+            <button type="button" @click="viewport = 'desktop'"
+                    :class="{ 'is-active': viewport === 'desktop' }"
+                    class="builder-viewport-btn">{{ _('builder_desktop') }}</button>
+            <button type="button" @click="viewport = 'mobile'"
+                    :class="{ 'is-active': viewport === 'mobile' }"
+                    class="builder-viewport-btn">{{ _('builder_mobile') }}</button>
         </div>
+    </div>
 
-        <div class="flex items-center gap-3">
-            <!-- Color de acento global -->
-            <select x-model="accent" class="bg-slate-800 border-slate-700 text-xs rounded-lg py-1 px-2 text-slate-200">
-                <option value="blue">{{ _('builder_accent_blue') }}</option>
-                <option value="indigo">{{ _('builder_accent_indigo') }}</option>
-                <option value="emerald">{{ _('builder_accent_emerald') }}</option>
-                <option value="rose">{{ _('builder_accent_rose') }}</option>
-                <option value="amber">{{ _('builder_accent_amber') }}</option>
-            </select>
-
-            <!-- Vista Escritorio / Móvil -->
-            <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-lg">
-                <button type="button" @click="viewport = 'desktop'"
-                        :class="viewport === 'desktop' ? 'bg-blue-600 text-white' : 'text-slate-300'"
-                        class="px-3 py-1 rounded text-xs font-medium">{{ _('builder_desktop') }}</button>
-                <button type="button" @click="viewport = 'mobile'"
-                        :class="viewport === 'mobile' ? 'bg-blue-600 text-white' : 'text-slate-300'"
-                        class="px-3 py-1 rounded text-xs font-medium">{{ _('builder_mobile') }}</button>
-            </div>
-        </div>
+    <div class="builder-topbar-controls">
         {% if available_langs is defined %}
         <select aria-label="Language"
                 @change="changeLang($event.target.value)"
-                class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 cursor-pointer focus:outline-none focus:border-blue-500">
+                class="admin-select-compact">
             {% for code in available_langs() %}
-                <option value="{{ code }}" {{ 'selected' if get_lang() == code else '' }}>
-                    🌐 {{ lang_name(code) if lang_name is defined else (code | upper) }}
-                </option>
+            <option value="{{ code }}" {{ 'selected' if get_lang() == code else '' }}>
+                🌐 {{ lang_name(code) if lang_name is defined else (code | upper) }}
+            </option>
             {% endfor %}
         </select>
         {% endif %}
 
-        <button type="button" @click="savePage()"
-                class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg text-sm font-semibold">
+        <button type="button" @click="savePage()" class="btn btn-editor-save">
             {{ _('builder_save_page') }}
         </button>
-    </header>
+    </div>
+</header>
 
-    <!-- Cuerpo dividido -->
-    <div class="flex flex-1 overflow-hidden">
-
-        <!-- Panel izquierdo -->
-        <aside class="w-96 bg-slate-900 border-r border-slate-800 overflow-y-auto p-4 space-y-6 shrink-0">
-
-            <!-- Metadatos -->
-            <div class="space-y-3 bg-slate-800/60 p-3 rounded-lg border border-slate-700">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ _('builder_page_data') }}</h3>
-                <div>
-                    <label class="block text-xs text-slate-300 mb-1">{{ _('builder_title_label') }}</label>
-                    <input type="text" x-model="title" @input="autoSlug()"
-                           class="w-full bg-slate-950 border-slate-700 rounded px-2.5 py-1.5 text-sm text-white">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-300 mb-1">{{ _('builder_slug_label') }}</label>
-                    <input type="text" x-model="slug"
-                           class="w-full bg-slate-950 border-slate-700 rounded px-2.5 py-1.5 text-sm font-mono text-white">
-                </div>
+<div class="editor-shell">
+    <aside class="builder-sidebar">
+        <div class="editor-meta-card">
+            <h3 class="builder-section-label">{{ _('builder_page_data') }}</h3>
+            <div class="editor-field">
+                <label for="builder-title">{{ _('builder_title_label') }}</label>
+                <input id="builder-title" type="text" x-model="title" @input="autoSlug()"
+                       class="admin-input">
             </div>
-
-            <!-- Catálogo de bloques -->
-            <div class="space-y-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ _('builder_add_block') }}</h3>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" @click="addSection('navbar')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_navbar') }}</button>
-                    <button type="button" @click="addSection('hero')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_hero') }}</button>
-                    <button type="button" @click="addSection('features')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_features') }}</button>
-                    <button type="button" @click="addSection('video')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_video') }}</button>
-                    <button type="button" @click="addSection('map')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_map') }}</button>
-                    <button type="button" @click="addSection('faq')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_faq') }}</button>
-                    <button type="button" @click="addSection('testimonials')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_testimonials') }}</button>
-                    <button type="button" @click="addSection('contact')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_contact') }}</button>
-                    <button type="button" @click="addSection('cta')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_cta') }}</button>
-                    <button type="button" @click="addSection('footer')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">{{ _('builder_block_footer') }}</button>
-                    <button type="button" @click="addSection('gallery')" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg p-2 text-xs text-left">🖼️ {{ _('builder_sec_gallery') }}</button>
-                </div>
+            <div class="editor-field">
+                <label for="builder-slug">{{ _('builder_slug_label') }}</label>
+                <input id="builder-slug" type="text" x-model="slug"
+                       class="admin-input admin-input-mono">
             </div>
+        </div>
 
-            <!-- Editor de secciones activas -->
-            <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    {{ _('builder_sections') }} (<span x-text="sections.length"></span>)
-                </h3>
+        <div class="builder-field-stack">
+            <h3 class="builder-section-label">{{ _('builder_add_block') }}</h3>
+            <div class="builder-block-grid">
+                <button type="button" @click="addSection('navbar')" class="builder-block-btn">{{ _('builder_block_navbar') }}</button>
+                <button type="button" @click="addSection('hero')" class="builder-block-btn">{{ _('builder_block_hero') }}</button>
+                <button type="button" @click="addSection('cta')" class="builder-block-btn">{{ _('builder_block_cta') }}</button>
+                <button type="button" @click="addSection('features')" class="builder-block-btn">{{ _('builder_block_features') }}</button>
+                <button type="button" @click="addSection('video')" class="builder-block-btn">{{ _('builder_block_video') }}</button>
+                <button type="button" @click="addSection('map')" class="builder-block-btn">{{ _('builder_block_map') }}</button>
+                <button type="button" @click="addSection('faq')" class="builder-block-btn">{{ _('builder_block_faq') }}</button>
+                <button type="button" @click="addSection('testimonials')" class="builder-block-btn">{{ _('builder_block_testimonials') }}</button>
+                <button type="button" @click="addSection('carousel')" class="builder-block-btn">🎠 Carrusel</button>
+                <button type="button" @click="addSection('table')" class="builder-block-btn">📊 Tabla</button>
+                <button type="button" @click="addSection('split_media')" class="builder-block-btn">🧩 Texto + Medio</button>
+                <button type="button" @click="addSection('gallery')" class="builder-block-btn">🖼️ {{ _('builder_sec_gallery') }}</button>
+                <button type="button" @click="addSection('contact')" class="builder-block-btn">{{ _('builder_block_contact') }}</button>
+                <button type="button" @click="addSection('footer')" class="builder-block-btn">{{ _('builder_block_footer') }}</button>
+            </div>
+        </div>
 
+        <div class="builder-field-stack">
+            <h3 class="builder-section-label">
+                {{ _('builder_sections') }} (<span x-text="sections.length"></span>)
+            </h3>
+
+            <div class="builder-tabs-stack">
                 <template x-for="(sec, idx) in sections" :key="sec.id">
-                    <div class="bg-slate-800/70 border border-slate-700 rounded-lg p-3 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase text-blue-400" x-text="sec.type"></span>
-                            <div class="flex items-center gap-1">
-                                <button type="button" @click="moveSection(idx, -1)" class="px-1.5 py-0.5 text-xs bg-slate-700 rounded hover:bg-slate-600">↑</button>
-                                <button type="button" @click="moveSection(idx, 1)" class="px-1.5 py-0.5 text-xs bg-slate-700 rounded hover:bg-slate-600">↓</button>
-                                <button type="button" @click="removeSection(idx)" class="px-1.5 py-0.5 text-xs bg-red-900/70 text-red-200 rounded hover:bg-red-800">✕</button>
+                    <div class="builder-tab-card"
+                         draggable="true"
+                         @dragstart="onSectionDragStart(idx, $event)"
+                         @dragover.prevent="onSectionDragOver(idx)"
+                         @dragleave="onSectionDragLeave(idx)"
+                         @drop.prevent="onSectionDrop(idx)"
+                         @dragend="onSectionDragEnd()"
+                         :class="{
+                             'is-expanded': activeSectionId === sec.id,
+                             'is-dragging': draggedIdx === idx,
+                             'is-drag-over': dragOverIdx === idx && draggedIdx !== idx
+                         }">
+                        <div class="builder-active-header">
+                            <span class="builder-drag-handle" title="Arrastrar para reordenar" aria-label="Drag to reorder">⋮⋮</span>
+                            <button type="button"
+                                    @click="toggleSectionTab(sec.id)"
+                                    class="builder-tab-trigger"
+                                    :aria-expanded="activeSectionId === sec.id">
+                                <span class="builder-tab-main">
+                                    <span class="builder-tab-caret">▸</span>
+                                    <span class="builder-tab-title" x-text="sec.type"></span>
+                                    <span class="builder-tab-sub" x-text="sec.data.heading || sec.data.brand || ''"></span>
+                                </span>
+                            </button>
+
+                            <div class="builder-active-actions">
+                                <button type="button" @click.stop="moveSection(idx, -1)" class="builder-mini-btn" aria-label="Move up">↑</button>
+                                <button type="button" @click.stop="moveSection(idx, 1)" class="builder-mini-btn" aria-label="Move down">↓</button>
+                                <button type="button" @click.stop="removeSection(idx)" class="builder-mini-btn builder-mini-btn-danger" aria-label="Remove">✕</button>
                             </div>
                         </div>
 
-                        <!-- Navbar -->
-                        <template x-if="sec.type === 'navbar'">
-                            <div class="space-y-2">
-                                <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                <div class="grid grid-cols-2 gap-2">
-                                    <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                    <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                </div>
-                                <input type="text" x-model="sec.data.linksCsv" placeholder="{{ _('builder_ph_links') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                            </div>
-                        </template>
-
-                        <!-- Título y subtítulo -->
-                        <template x-if="!['navbar', 'footer'].includes(sec.type)">
-                            <div class="space-y-2">
-                                <input type="text" x-model="sec.data.heading" placeholder="{{ _('builder_ph_heading') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                <textarea x-model="sec.data.subheading" rows="2" placeholder="{{ _('builder_ph_subheading') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white"></textarea>
-                            </div>
-                        </template>
-
-                        <!-- Imagen de fondo (Hero) con selector de galería -->
-<template x-if="sec.type === 'hero'">
-    <div class="space-y-1.5">
-        <!-- Imagen de fondo (o respaldo del video) -->
-        <div class="flex gap-1.5">
-            <input type="text" x-model="sec.data.bgImage" placeholder="URL imagen de fondo (opcional)"
-                   class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
-            <button type="button" @click="openMediaPicker('image', url => sec.data.bgImage = url)"
-                    class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-1 rounded text-xs shrink-0" title="Elegir imagen">
-                🖼️
-            </button>
-        </div>
-
-        <!-- Video animado de fondo (YouTube, Vimeo o MP4/WebM) -->
-        <div class="flex gap-1.5">
-            <input type="text" x-model="sec.data.bgVideo" placeholder="URL video fondo (YouTube, Vimeo o MP4)"
-                   class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs">
-            <button type="button" @click="openMediaPicker('video', url => sec.data.bgVideo = url)"
-                    class="bg-purple-600 hover:bg-purple-500 text-white px-2 py-1 rounded text-xs shrink-0" title="Elegir video">
-                🎬
-            </button>
-        </div>
-    </div>
-</template>
-
-                        <!-- Bloque Galería Multimedia (Fotos y Videos) -->
-                        <template x-if="sec.type === 'gallery'">
-                            <div class="space-y-2 pt-2 border-t border-slate-700">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-[11px] text-slate-400">{{ _('media_title') }}</span>
-                                    <button type="button" @click="openMediaPicker('all', (url, type) => sec.data.items.push({ url, type, caption: '' }))" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-1 rounded text-xs">+ {{ _('media_btn_pick') }}</button>
-                                </div>
-                                <template x-for="(item, i) in sec.data.items" :key="i">
-                                    <div class="bg-slate-950/80 p-2 rounded border border-slate-800 space-y-1.5">
-                                        <div class="flex items-center gap-2">
-                                            <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-800 text-blue-300" x-text="item.type"></span>
-                                            <input type="text" x-model="item.url" class="flex-1 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] font-mono">
-                                            <button type="button" @click="sec.data.items.splice(i, 1)" class="text-red-400 hover:text-red-300 text-xs px-1">✕</button>
-                                        </div>
-                                        <input type="text" x-model="item.caption" placeholder="{{ _('media_caption_placeholder') }}" class="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs">
+                        <div x-show="activeSectionId === sec.id" x-collapse class="builder-tab-body">
+                            <template x-if="sec.type === 'navbar'">
+                                <div class="builder-field-stack">
+                                    <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="builder-input-sm">
+                                    <div class="builder-grid-2">
+                                        <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="builder-input-sm">
+                                        <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="builder-input-sm">
                                     </div>
-                                </template>
-                            </div>
-                        </template>
+                                    <input type="text" x-model="sec.data.linksCsv" placeholder="{{ _('builder_ph_links') }}" class="builder-input-sm">
+                                </div>
+                            </template>
 
-                        <!-- Botón (Hero y CTA) -->
-                        <template x-if="sec.type === 'hero' || sec.type === 'cta'">
-                            <div class="grid grid-cols-2 gap-2">
-                                <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                            </div>
-                        </template>
+                            <template x-if="!['navbar', 'footer', 'split_media', 'split_text', 'split_video'].includes(sec.type)">
+                                <div class="builder-field-stack">
+                                    <input type="text" x-model="sec.data.heading" placeholder="{{ _('builder_ph_heading') }}" class="builder-input-sm">
+                                    <textarea x-model="sec.data.subheading" rows="2" placeholder="{{ _('builder_ph_subheading') }}" class="builder-input-sm"></textarea>
+                                </div>
+                            </template>
 
-                        <!-- Video -->
-                        <template x-if="sec.type === 'video'">
-                            <input type="text" x-model="sec.data.videoUrl" placeholder="{{ _('builder_ph_video_url') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                        </template>
+                            <template x-if="sec.type === 'hero' || sec.type === 'cta'">
+                                <div class="builder-field-stack">
+                                    <div class="builder-picker-row">
+                                        <input type="text" x-model="sec.data.mediaUrl"
+                                               placeholder="URL de imagen o video (YouTube, Vimeo o MP4)"
+                                               class="builder-input-sm">
+                                        <button type="button" @click="openMediaPicker('all', url => sec.data.mediaUrl = url)"
+                                                class="builder-picker-btn-img" title="Elegir medio" aria-label="Elegir medio">🗂️</button>
+                                    </div>
+                                    <label class="builder-anim-label" x-show="isVideoUrl(sec.data.mediaUrl)">
+                                        <input type="checkbox" x-model="sec.data.loopVideoBg">
+                                        Animación de fondo (sin título ni controles)
+                                    </label>
+                                    <div class="builder-grid-2">
+                                        <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="builder-input-sm">
+                                        <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="builder-input-sm">
+                                    </div>
+                                </div>
+                            </template>
 
-                        <!-- Mapa -->
-                        <template x-if="sec.type === 'map'">
-                            <div class="space-y-2">
-                                <input type="text" x-model="sec.data.query" placeholder="{{ _('builder_ph_map_query') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                <div class="flex items-center gap-2">
-                                    <label class="text-xs text-slate-400">{{ _('builder_zoom') }}</label>
-                                    <input type="range" min="4" max="18" x-model="sec.data.zoom" class="flex-1">
-                                    <span class="text-xs font-mono" x-text="sec.data.zoom"></span>
+                            <template x-if="sec.type === 'carousel'">
+                                <div class="builder-gallery-box">
+                                    <div class="builder-gallery-head">
+                                        <span class="builder-gallery-title">Diapositivas</span>
+                                        <button type="button" @click="openMediaPicker('all', (url, type) => sec.data.items.push({ url, type: detectMediaType(url, type), caption: '' }))"
+                                                class="builder-picker-btn-add">+ Medio</button>
+                                    </div>
+                                    <template x-for="(item, i) in sec.data.items" :key="i">
+                                        <div class="builder-gallery-item">
+                                            <div class="builder-gallery-item-row">
+                                                <span class="builder-type-badge" x-text="detectMediaType(item.url, item.type)"></span>
+                                                <input type="text" x-model="item.url" placeholder="URL imagen o video" class="builder-url-mini">
+                                                <button type="button" @click="sec.data.items.splice(i, 1)" class="builder-remove-icon" aria-label="Remove slide">✕</button>
+                                            </div>
+                                            <input type="text" x-model="item.caption" placeholder="Pie de foto/video (opcional)" class="builder-input-sm">
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <template x-if="sec.type === 'table'">
+                                <div class="builder-field-stack">
+                                    <input type="text" x-model="sec.data.headersCsv" placeholder="Columnas separadas por coma" class="builder-input-sm">
+                                    <textarea x-model="sec.data.rowsCsv" rows="4" placeholder="Una fila por línea; celdas separadas por |" class="builder-input-sm"></textarea>
+                                </div>
+                            </template>
+
+                            <template x-if="['split_media', 'split_text', 'split_video'].includes(sec.type)">
+                                <div class="builder-field-stack">
+                                    <input type="text" x-model="sec.data.heading" placeholder="{{ _('builder_ph_heading') }}" class="builder-input-sm">
+                                    <textarea x-model="sec.data.body" rows="5" placeholder="Párrafos o líneas iniciadas con - " class="builder-input-sm"></textarea>
+                                    <div class="builder-picker-row">
+                                        <input type="text" x-model="sec.data.mediaUrl"
+                                               placeholder="URL de imagen o video (YouTube, Vimeo o MP4)"
+                                               class="builder-input-sm">
+                                        <button type="button" @click="openMediaPicker('all', url => sec.data.mediaUrl = url)"
+                                                class="builder-picker-btn-img" title="Elegir medio" aria-label="Elegir medio">🗂️</button>
+                                    </div>
+                                    <label class="builder-anim-label" x-show="isVideoUrl(sec.data.mediaUrl)">
+                                        <input type="checkbox" x-model="sec.data.loopVideoBg">
+                                        Animación de fondo (sin título ni controles)
+                                    </label>
+                                    <select x-model="sec.data.mediaSide" aria-label="Posición del medio" class="builder-theme-select">
+                                        <option value="right">Medio a la derecha</option>
+                                        <option value="left">Medio a la izquierda</option>
+                                    </select>
+                                    <div class="builder-grid-2">
+                                        <input type="text" x-model="sec.data.btnText" placeholder="{{ _('builder_ph_btn_text') }}" class="builder-input-sm">
+                                        <input type="text" x-model="sec.data.btnUrl" placeholder="{{ _('builder_ph_btn_url') }}" class="builder-input-sm">
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template x-if="sec.type === 'footer'">
+                                <div class="builder-field-stack">
+                                    <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="builder-input-sm">
+                                    <div class="builder-picker-row">
+                                        <input type="text" x-model="sec.data.logoUrl" placeholder="URL del logo (opcional)" class="builder-input-sm">
+                                        <button type="button" @click="openMediaPicker('image', url => sec.data.logoUrl = url)"
+                                                class="builder-picker-btn-img" title="Elegir logo" aria-label="Elegir logo">🖼️</button>
+                                    </div>
+                                    <textarea x-model="sec.data.address" rows="2" placeholder="Dirección (una línea por renglón)" class="builder-input-sm"></textarea>
+                                    <input type="text" x-model="sec.data.quickLinksCsv" placeholder="Enlaces rápidos: Texto:/ruta, Otro:/otra" class="builder-input-sm">
+                                    <div class="builder-grid-2">
+                                        <input type="text" x-model="sec.data.privacyLabel" placeholder="Texto privacidad" class="builder-input-sm">
+                                        <input type="text" x-model="sec.data.privacyUrl" placeholder="/privacidad" class="builder-input-sm">
+                                    </div>
+                                    <textarea x-model="sec.data.contactInfo" rows="2" placeholder="Teléfono, correo u horario" class="builder-input-sm"></textarea>
+                                    <div class="builder-picker-row">
+                                        <input type="text" x-model="sec.data.mediaUrl"
+                                               placeholder="URL imagen o video de fondo (opcional)"
+                                               class="builder-input-sm">
+                                        <button type="button" @click="openMediaPicker('all', url => sec.data.mediaUrl = url)"
+                                                class="builder-picker-btn-img" title="Elegir medio de fondo" aria-label="Elegir medio de fondo">🗂️</button>
+                                    </div>
+                                    <label class="builder-anim-label" x-show="isVideoUrl(sec.data.mediaUrl)">
+                                        <input type="checkbox" x-model="sec.data.loopVideoBg">
+                                        Animación de fondo (sin título ni controles)
+                                    </label>
+                                    <input type="text" x-model="sec.data.copyright" placeholder="{{ _('builder_ph_copyright') }}" class="builder-input-sm">
+                                </div>
+                            </template>
+
+                            <template x-if="sec.type === 'gallery'">
+                                <div class="builder-gallery-box">
+                                    <div class="builder-gallery-head">
+                                        <span class="builder-gallery-title">{{ _('media_title') }}</span>
+                                        <button type="button" @click="openMediaPicker('all', (url, type) => sec.data.items.push({ url, type: detectMediaType(url, type), caption: '' }))"
+                                                class="builder-picker-btn-add">+ {{ _('media_btn_pick') }}</button>
+                                    </div>
+                                    <template x-for="(item, i) in sec.data.items" :key="i">
+                                        <div class="builder-gallery-item">
+                                            <div class="builder-gallery-item-row">
+                                                <span class="builder-type-badge" x-text="detectMediaType(item.url, item.type)"></span>
+                                                <input type="text" x-model="item.url" class="builder-url-mini">
+                                                <button type="button" @click="sec.data.items.splice(i, 1)" class="builder-remove-icon" aria-label="Remove item">✕</button>
+                                            </div>
+                                            <input type="text" x-model="item.caption" placeholder="{{ _('media_caption_placeholder') }}" class="builder-input-sm">
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <template x-if="sec.type === 'video'">
+                                <div class="builder-picker-row">
+                                    <input type="text" x-model="sec.data.videoUrl" placeholder="{{ _('builder_ph_video_url') }}" class="builder-input-sm">
+                                    <button type="button" @click="openMediaPicker('video', url => sec.data.videoUrl = url)"
+                                            class="builder-picker-btn-vid" title="Elegir video" aria-label="Elegir video">🎬</button>
+                                </div>
+                            </template>
+
+                            <template x-if="sec.type === 'map'">
+                                <div class="builder-field-stack">
+                                    <input type="text" x-model="sec.data.query" placeholder="{{ _('builder_ph_map_query') }}" class="builder-input-sm">
+                                    <div class="builder-zoom-row">
+                                        <label>{{ _('builder_zoom') }}</label>
+                                        <input type="range" min="4" max="18" x-model="sec.data.zoom">
+                                        <span class="builder-zoom-val" x-text="sec.data.zoom"></span>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template x-if="sec.type === 'contact'">
+                                <input type="text" x-model="sec.data.actionUrl" placeholder="{{ _('builder_ph_contact_action') }}" class="builder-input-sm">
+                            </template>
+
+                            <template x-if="['features', 'testimonials', 'faq'].includes(sec.type)">
+                                <div class="builder-items-box">
+                                    <template x-for="(item, i) in sec.data.items" :key="i">
+                                        <div class="builder-item-card">
+                                            <div class="builder-item-top">
+                                                <input type="text" x-model="item.title" placeholder="{{ _('builder_ph_item_title') }}" class="builder-item-input">
+                                                <button type="button" @click="sec.data.items.splice(i, 1)" class="builder-remove-icon" aria-label="Remove item">✕</button>
+                                            </div>
+                                            <textarea x-model="item.text" rows="2" placeholder="{{ _('builder_ph_item_text') }}" class="builder-item-input"></textarea>
+                                            <template x-if="sec.type === 'features'">
+                                                <div class="builder-picker-row">
+                                                    <input type="text" x-model="item.mediaUrl" placeholder="URL imagen o video tarjeta (opcional)" class="builder-input-sm">
+                                                    <button type="button" @click="openMediaPicker('all', url => item.mediaUrl = url)"
+                                                            class="builder-picker-btn-img" title="Elegir medio" aria-label="Elegir medio">🗂️</button>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <button type="button" @click="addItem(sec)" class="builder-add-item-btn">
+                                        {{ _('builder_add_item') }}
+                                    </button>
+                                </div>
+                            </template>
+
+                            <!-- Tipografía y color de texto de la sección -->
+                            <div class="builder-field-stack" style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 8px;">
+                                <span class="builder-gallery-title">Texto y tipografía</span>
+
+                                <select x-model="sec.data.fontFamily" aria-label="Tipo de fuente" class="builder-theme-select">
+                                    <option value="">Fuente por defecto (Sistema Sans)</option>
+                                    <option value="inter">Inter / Sans Moderna</option>
+                                    <option value="serif">Editorial / Serif</option>
+                                    <option value="mono">Monospace / Técnica</option>
+                                </select>
+
+                                <div class="builder-color-row">
+                                    <input type="color"
+                                           :value="/^#[0-9a-fA-F]{6}$/.test((sec.data.textColor || '').trim()) ? sec.data.textColor.trim() : '#ffffff'"
+                                           @input="sec.data.textColor = $event.target.value"
+                                           aria-label="Color del texto de la sección"
+                                           class="builder-color-input">
+                                    <input type="text"
+                                           x-model="sec.data.textColor"
+                                           placeholder="Color texto (ej. #ffffff o #0f172a)"
+                                           class="builder-input-sm">
+                                    <button type="button"
+                                            x-show="sec.data.textColor"
+                                            @click="sec.data.textColor = ''"
+                                            class="builder-clear-btn"
+                                            title="Quitar color de texto">Limpiar</button>
                                 </div>
                             </div>
-                        </template>
 
-                        <!-- Contacto -->
-                        <template x-if="sec.type === 'contact'">
-                            <input type="text" x-model="sec.data.actionUrl" placeholder="{{ _('builder_ph_contact_action') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                        </template>
+                            <!-- Fondo de sección: color, imagen, GIF o WebP -->
+                            <div class="builder-field-stack" style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 8px;">
+                                <span class="builder-gallery-title">Fondo de sección (Color / Imagen / GIF / WebP)</span>
 
-                        <!-- Footer -->
-                        <template x-if="sec.type === 'footer'">
-                            <div class="space-y-2">
-                                <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                <input type="text" x-model="sec.data.copyright" placeholder="{{ _('builder_ph_copyright') }}" class="w-full bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
+                                <div class="builder-color-row">
+                                    <input type="color"
+                                           :value="/^#[0-9a-fA-F]{6}$/.test((sec.data.bgColor || '').trim()) ? sec.data.bgColor.trim() : '#0f172a'"
+                                           @input="sec.data.bgColor = $event.target.value"
+                                           aria-label="Color de fondo de la sección"
+                                           class="builder-color-input">
+                                    <input type="text"
+                                           x-model="sec.data.bgColor"
+                                           placeholder="Color de fondo (ej. #f8fafc o vacío)"
+                                           class="builder-input-sm">
+                                    <button type="button"
+                                            x-show="sec.data.bgColor"
+                                            @click="sec.data.bgColor = ''"
+                                            class="builder-clear-btn"
+                                            title="Quitar color personalizado">Limpiar</button>
+                                </div>
+
+                                <div class="builder-picker-row">
+                                    <input type="text"
+                                           x-model="sec.data.sectionBgUrl"
+                                           placeholder="URL imagen, GIF o WebP animado de fondo"
+                                           class="builder-input-sm">
+                                    <button type="button"
+                                            @click="openMediaPicker('image', url => sec.data.sectionBgUrl = url)"
+                                            class="builder-picker-btn-img"
+                                            title="Elegir imagen, GIF o WebP de fondo"
+                                            aria-label="Elegir fondo">🗂️</button>
+                                </div>
+
+                                <div class="builder-zoom-row" x-show="sec.data.sectionBgUrl">
+                                    <label>Opacidad fondo</label>
+                                    <input type="range" min="5" max="100" step="5"
+                                           :value="sec.data.sectionBgOpacity ?? 25"
+                                           @input="sec.data.sectionBgOpacity = Number($event.target.value)">
+                                    <span class="builder-zoom-val" x-text="(sec.data.sectionBgOpacity ?? 25) + '%'"></span>
+                                </div>
                             </div>
-                        </template>
 
-                        <!-- Lista dinámica de ítems -->
-                        <template x-if="['features', 'testimonials', 'faq'].includes(sec.type)">
-                            <div class="space-y-2 pt-1 border-t border-slate-700">
-                                <template x-for="(item, i) in sec.data.items" :key="i">
-                                    <div class="bg-slate-950/70 p-2 rounded space-y-1 relative">
-                                        <div class="flex gap-1">
-                                            <input type="text" x-model="item.title" placeholder="{{ _('builder_ph_item_title') }}" class="flex-1 bg-slate-900 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                            <button type="button" @click="sec.data.items.splice(i, 1)" class="px-1.5 text-xs text-red-400 hover:text-red-300">✕</button>
-                                        </div>
-                                        <textarea x-model="item.text" rows="2" placeholder="{{ _('builder_ph_item_text') }}" class="w-full bg-slate-900 border-slate-700 rounded px-2 py-1 text-xs text-white"></textarea>
-                                    </div>
-                                </template>
-                                <button type="button" @click="addItem(sec)"
-                                        class="w-full py-1 text-xs bg-slate-700 hover:bg-slate-600 rounded text-slate-200">
-                                    {{ _('builder_add_item') }}
-                                </button>
+                            <div class="builder-theme-row">
+                                <select x-model="sec.data.theme" aria-label="Section theme" class="builder-theme-select">
+                                    <option value="dark">{{ _('builder_theme_dark') }}</option>
+                                    <option value="light">{{ _('builder_theme_light') }}</option>
+                                    <option value="gradient">{{ _('builder_theme_gradient') }}</option>
+                                </select>
+                                <label class="builder-anim-label">
+                                    <input type="checkbox" x-model="sec.data.animate">
+                                    {{ _('builder_animate') }}
+                                </label>
                             </div>
-                        </template>
-
-                        <!-- Tema + Animación -->
-                        <div class="flex items-center gap-2 pt-1">
-                            <select x-model="sec.data.theme" class="flex-1 bg-slate-950 border-slate-700 rounded px-2 py-1 text-xs text-white">
-                                <option value="dark">{{ _('builder_theme_dark') }}</option>
-                                <option value="light">{{ _('builder_theme_light') }}</option>
-                                <option value="gradient">{{ _('builder_theme_gradient') }}</option>
-                            </select>
-                            <label class="flex items-center gap-1.5 text-xs text-slate-300 whitespace-nowrap">
-                                <input type="checkbox" x-model="sec.data.animate" class="rounded bg-slate-950 border-slate-700 text-blue-600">
-                                {{ _('builder_animate') }}
-                            </label>
                         </div>
                     </div>
                 </template>
             </div>
-        </aside>
+        </div>
+    </aside>
 
-        <!-- Vista previa en vivo -->
-        <main class="flex-1 bg-slate-950 overflow-y-auto p-6 flex justify-center">
-            <div :class="viewport === 'mobile' ? 'w-[390px] rounded-3xl border-4 border-slate-700' : 'w-full max-w-6xl rounded-xl border border-slate-800'"
-                 class="bg-white text-slate-900 overflow-hidden shadow-2xl transition-all duration-300 h-fit min-h-full"
-                 x-html="renderHtml()">
-            </div>
-        </main>
-    </div>
+    <main class="builder-preview-wrap">
+        <div :class="{ 'is-mobile': viewport === 'mobile' }"
+             class="builder-preview-frame"
+             x-html="renderHtml()">
+        </div>
+    </main>
+</div>
 
-    <!-- Formulario oculto -->
-    <form id="builder-form" method="POST"
-          action="{{ '/admin/post-edit/' ~ post.id if post else '/admin/post-create' }}">
-        <input type="hidden" name="title" :value="title">
-        <input type="hidden" name="slug" :value="slug">
-        <input type="hidden" name="post_type" value="page">
-        <input type="hidden" name="content" id="hidden-content">
-        <input type="hidden" name="blocks_json" id="hidden-blocks">
-    </form>
+<form id="builder-form" method="POST"
+      action="{{ '/admin/post-edit/' ~ post.id if post else '/admin/post-create' }}">
+    <input type="hidden" name="title" :value="title">
+    <input type="hidden" name="slug" :value="slug">
+    <input type="hidden" name="post_type" value="page">
+    <input type="hidden" name="content" id="hidden-content">
+    <input type="hidden" name="blocks_json" id="hidden-blocks">
+</form>
 
-    <!-- Datos e i18n inyectados como JSON seguro -->
-    <script id="initial-builder-data" type="application/json">
-        {{ (post.meta.blocks if post and post.meta and 'blocks' in post.meta else {}) | tojson }}
-    </script>
-    <script id="initial-post-meta" type="application/json">
-        {{ ({ "title": post.title if post else "", "slug": post.slug if post else "" }) | tojson }}
-    </script>
-    <script id="builder-i18n" type="application/json">
-        {{ ({
-            "defaultTitle": _("builder_default_title"),
-            "alertRequired": _("builder_alert_required"),
-            "newItemTitle": _("builder_new_item_title"),
-            "newItemText": _("builder_new_item_text"),
-            "contactName": _("builder_contact_name"),
-            "contactEmail": _("builder_contact_email"),
-            "contactMessage": _("builder_contact_message"),
-            "contactSend": _("builder_contact_send")
-        }) | tojson }}
-    </script>
+<script id="initial-builder-data" type="application/json">
+    {{ (post.meta.blocks if post and post.meta and 'blocks' in post.meta else {}) | tojson }}
+</script>
+<script id="initial-post-meta" type="application/json">
+    {{ ({ "title": post.title if post else "", "slug": post.slug if post else "" }) | tojson }}
+</script>
+<script id="builder-i18n" type="application/json">
+    {{ ({
+        "defaultTitle": _("builder_default_title"),
+        "alertRequired": _("builder_alert_required"),
+        "newItemTitle": _("builder_new_item_title"),
+        "newItemText": _("builder_new_item_text"),
+        "contactName": _("builder_contact_name"),
+        "contactEmail": _("builder_contact_email"),
+        "contactMessage": _("builder_contact_message"),
+        "contactSend": _("builder_contact_send")
+    }) | tojson }}
+</script>
 
-    <script>
-    function esc(str) {
-        return String(str || "")
-            .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
+<script>
+function esc(str) {
+    return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 
-    function renderHeroBgVideo(rawUrl) {
+function detectMediaType(rawUrl, fallbackType = "") {
+    const url = (rawUrl || "").trim();
+    if (!url) return fallbackType || "image";
+    if (/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)/i.test(url)) return "youtube";
+    if (/vimeo\.com\/(?:video\/)?\d+/i.test(url)) return "vimeo";
+    if (/\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(url)) return "video";
+    return "image";
+}
+
+function isVideoUrl(rawUrl) {
+    const kind = detectMediaType(rawUrl);
+    return kind === "video" || kind === "youtube" || kind === "vimeo";
+}
+
+function toVideoEmbed(url) {
+    if (!url) return "";
+    const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+    if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
+    const vimeo = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+    return url;
+}
+
+function renderBackgroundLoopVideo(rawUrl, options = {}) {
     const url = (rawUrl || "").trim();
     if (!url) return "";
 
-    // 1. Video local (.mp4, .webm, .mov) subido en /uploads/
-    if (/\.(mp4|webm|mov)(\?.*)?$/i.test(url)) {
+    const containerClass = options.containerClass || "absolute inset-0 overflow-hidden pointer-events-none";
+    const videoClass = options.videoClass || "w-full h-full object-cover pointer-events-none select-none";
+    const overlayClass = options.overlayClass || "";
+
+    const blockerHtml = `<div class="absolute inset-0 z-[1] pointer-events-auto bg-transparent"></div>`;
+    const overlayHtml = overlayClass
+        ? `<div class="${esc(overlayClass)} z-[2] pointer-events-none"></div>`
+        : "";
+
+    const kind = detectMediaType(url);
+
+    if (kind === "video") {
         return `
-    <video src="${esc(url)}" autoplay muted loop playsinline
-           class="absolute inset-0 w-full h-full object-cover pointer-events-none"></video>`;
+<div class="${esc(containerClass)}">
+    <video src="${esc(url)}" autoplay muted loop playsinline disablePictureInPicture tabindex="-1"
+           class="${esc(videoClass)}"></video>
+    ${blockerHtml}
+    ${overlayHtml}
+</div>`;
     }
 
-    // 2. YouTube (watch?v=, youtu.be/, shorts/, embed/)
-    const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    if (ytMatch) {
-        const id = ytMatch[1];
-        const embed = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0`;
-        return `
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <iframe src="${embed}" title="Hero background video"
-                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full"
-                frameborder="0" allow="autoplay; fullscreen; picture-in-picture" tabindex="-1"></iframe>
-    </div>`;
+    if (kind === "youtube") {
+        const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch) {
+            const id = ytMatch[1];
+            const embed = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0&iv_load_policy=3`;
+            return `
+<div class="${esc(containerClass)}">
+    <iframe src="${embed}" title="Background animation"
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 scale-[1.65] w-[177.78vh] min-w-full h-[56.25vw] min-h-full border-0 pointer-events-none"
+            allow="autoplay; encrypted-media; picture-in-picture" tabindex="-1"></iframe>
+    ${blockerHtml}
+    ${overlayHtml}
+</div>`;
+        }
     }
 
-    // 3. Vimeo (vimeo.com/123456 o player.vimeo.com/video/123456)
-    const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-    if (vimeoMatch) {
-        const id = vimeoMatch[1];
-        const embed = `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1&byline=0&title=0`;
-        return `
-    <div class="absolute inset-0 overflow-hidden pointer-events-none">
-        <iframe src="${embed}" title="Hero background video"
-                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full"
-                frameborder="0" allow="autoplay; fullscreen; picture-in-picture" tabindex="-1"></iframe>
-    </div>`;
+    if (kind === "vimeo") {
+        const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+        if (vimeoMatch) {
+            const id = vimeoMatch[1];
+            const embed = `https://player.vimeo.com/video/${id}?background=1&autoplay=1&loop=1&muted=1&byline=0&title=0&portrait=0&controls=0`;
+            return `
+<div class="${esc(containerClass)}">
+    <iframe src="${embed}" title="Background animation"
+            class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 scale-[1.4] w-[177.78vh] min-w-full h-[56.25vw] min-h-full border-0 pointer-events-none"
+            allow="autoplay; fullscreen; picture-in-picture" tabindex="-1"></iframe>
+    ${blockerHtml}
+    ${overlayHtml}
+</div>`;
+        }
     }
 
     return "";
+}
+
+function renderUnifiedMedia(rawUrl, options = {}) {
+    const url = (rawUrl || "").trim();
+    if (!url) return "";
+
+    const alt = options.alt || "";
+    const asBgAnim = options.asBgAnim !== false;
+    const mediaClass = options.mediaClass || "w-full h-72 md:h-96 object-cover rounded-2xl shadow-xl";
+    const kind = detectMediaType(url, options.type || "");
+
+    if (kind === "image") {
+        return `<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" class="${esc(mediaClass)}">`;
     }
 
-    function toVideoEmbed(url) {
-        if (!url) return "";
-        const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-        if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
-        const vimeo = url.match(/vimeo\.com\/(\d+)/);
-        if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
-        return url;
+    if (asBgAnim) {
+        return renderBackgroundLoopVideo(url, {
+            containerClass: options.containerClass || "relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-xl pointer-events-none",
+            videoClass: `w-full h-full object-cover pointer-events-none select-none`,
+            overlayClass: options.overlayClass || ""
+        });
     }
 
-    const ACCENTS = {
-        blue:    { btn: "bg-blue-600 hover:bg-blue-500 text-white", grad: "from-blue-700 via-indigo-800 to-slate-950" },
-        indigo:  { btn: "bg-indigo-600 hover:bg-indigo-500 text-white", grad: "from-indigo-700 via-purple-800 to-slate-950" },
-        emerald: { btn: "bg-emerald-600 hover:bg-emerald-500 text-white", grad: "from-emerald-700 via-teal-800 to-slate-950" },
-        rose:    { btn: "bg-rose-600 hover:bg-rose-500 text-white", grad: "from-rose-700 via-pink-800 to-slate-950" },
-        amber:   { btn: "bg-amber-500 hover:bg-amber-400 text-slate-950", grad: "from-amber-600 via-orange-700 to-slate-950" }
-    };
+    if (kind === "video") {
+        return `<video src="${esc(url)}" controls playsinline preload="metadata" class="${esc(mediaClass)}"></video>`;
+    }
 
-    function pageBuilder() {
-        const meta = JSON.parse(document.getElementById("initial-post-meta").textContent || "{}");
-        const saved = JSON.parse(document.getElementById("initial-builder-data").textContent || "{}");
-        const i18n = JSON.parse(document.getElementById("builder-i18n").textContent || "{}");
+    const embedSrc = toVideoEmbed(url);
+    return `
+<div class="aspect-w-16 aspect-h-9 rounded-2xl overflow-hidden shadow-xl border border-slate-800/30">
+    <iframe src="${esc(embedSrc)}" title="${esc(alt || 'Video')}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>`;
+}
 
-        return {
-            title: meta.title || i18n.defaultTitle || "My Landing Page",
-            slug: meta.slug || "",
-            accent: saved.accent || "blue",
-            viewport: "desktop",
-            sections: Array.isArray(saved.sections) && saved.sections.length > 0 ? saved.sections : [
-                {
-                    id: crypto.randomUUID(),
-                    type: "hero",
-                    data: {
-                        heading: "PyCMS",
-                        subheading: "FastAPI + Tailwind CSS + Alpine.js",
-                        btnText: "Start",
-                        btnUrl: "#contacto",
-                        bgImage: "",
-                        theme: "gradient",
-                        animate: true
-                    }
+const ACCENTS = {
+    blue: { btn: "bg-blue-600 hover:bg-blue-500 text-white", grad: "from-blue-700 via-indigo-800 to-slate-950" },
+    indigo: { btn: "bg-indigo-600 hover:bg-indigo-500 text-white", grad: "from-indigo-700 via-purple-800 to-slate-950" },
+    emerald: { btn: "bg-emerald-600 hover:bg-emerald-500 text-white", grad: "from-emerald-700 via-teal-800 to-slate-950" },
+    rose: { btn: "bg-rose-600 hover:bg-rose-500 text-white", grad: "from-rose-700 via-pink-800 to-slate-950" },
+    amber: { btn: "bg-amber-500 hover:bg-amber-400 text-slate-950", grad: "from-amber-600 via-orange-700 to-slate-950" }
+};
+
+const FONT_STACKS = {
+    "": "",
+    inter: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    serif: "Georgia, Cambria, 'Times New Roman', Times, serif",
+    mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
+};
+
+function pageBuilder() {
+    const meta = JSON.parse(document.getElementById("initial-post-meta").textContent || "{}");
+    const saved = JSON.parse(document.getElementById("initial-builder-data").textContent || "{}");
+    const i18n = JSON.parse(document.getElementById("builder-i18n").textContent || "{}");
+
+    const initialSections = Array.isArray(saved.sections) && saved.sections.length > 0 ? saved.sections : [
+        {
+            id: crypto.randomUUID(),
+            type: "hero",
+            data: {
+                heading: "PyCMS",
+                subheading: "FastAPI + Tailwind CSS + Alpine.js",
+                btnText: "Start",
+                btnUrl: "#contacto",
+                mediaUrl: "",
+                loopVideoBg: true,
+                theme: "gradient",
+                animate: true,
+                textColor: "",
+                fontFamily: "",
+                bgColor: "",
+                sectionBgUrl: "",
+                sectionBgOpacity: 25
+            }
+        }
+    ];
+
+    return {
+        title: meta.title || i18n.defaultTitle || "My Landing Page",
+        slug: meta.slug || "",
+        accent: saved.accent || "blue",
+        viewport: "desktop",
+        sections: initialSections,
+        activeSectionId: initialSections[0]?.id || null,
+        draggedIdx: null,
+        dragOverIdx: null,
+
+        toggleSectionTab(id) {
+            this.activeSectionId = this.activeSectionId === id ? null : id;
+        },
+
+        onSectionDragStart(index, event) {
+            this.draggedIdx = index;
+            this.dragOverIdx = index;
+            if (event?.dataTransfer) {
+                event.dataTransfer.effectAllowed = "move";
+                event.dataTransfer.setData("text/plain", String(index));
+            }
+        },
+
+        onSectionDragOver(index) {
+            if (this.draggedIdx === null) return;
+            this.dragOverIdx = index;
+        },
+
+        onSectionDragLeave(index) {
+            if (this.dragOverIdx === index) {
+                this.dragOverIdx = null;
+            }
+        },
+
+        onSectionDrop(targetIndex) {
+            if (this.draggedIdx === null || this.draggedIdx === targetIndex) {
+                this.onSectionDragEnd();
+                return;
+            }
+            const [moved] = this.sections.splice(this.draggedIdx, 1);
+            this.sections.splice(targetIndex, 0, moved);
+            this.onSectionDragEnd();
+        },
+
+        onSectionDragEnd() {
+            this.draggedIdx = null;
+            this.dragOverIdx = null;
+        },
+
+        mediaModal: { open: false, items: [], filter: "all", uploading: false, onSelect: null },
+
+        async openMediaPicker(filter, callback) {
+            this.mediaModal.filter = filter;
+            this.mediaModal.onSelect = callback;
+            this.mediaModal.open = true;
+            const query = filter === "all" ? "" : `?media_type=${filter}`;
+            const res = await fetch(`/admin/media/api${query}`);
+            const data = await res.json();
+            this.mediaModal.items = data.items || [];
+        },
+
+        async uploadInModal(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            this.mediaModal.uploading = true;
+            const fd = new FormData();
+            fd.append("file", file);
+            const res = await fetch("/admin/media/upload", { method: "POST", body: fd });
+            this.mediaModal.uploading = false;
+            event.target.value = "";
+            if (res.ok) {
+                const uploaded = await res.json();
+                this.mediaModal.items.unshift(uploaded);
+            }
+        },
+
+        selectMedia(item) {
+            if (typeof this.mediaModal.onSelect === "function") {
+                this.mediaModal.onSelect(item.url, item.media_type);
+            }
+            this.mediaModal.open = false;
+        },
+
+        async changeLang(code) {
+            const fd = new FormData();
+            fd.append("lang", code);
+            await fetch("/admin/settings/lang", { method: "POST", body: fd });
+            const u = new URL(window.location.href);
+            u.searchParams.set("lang", code);
+            window.location.assign(u.toString());
+        },
+
+        autoSlug() {
+            if (!meta.slug) {
+                this.slug = this.title.toLowerCase()
+                    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+            }
+        },
+
+        addItem(sec) {
+            sec.data.items.push({ title: i18n.newItemTitle, text: i18n.newItemText, mediaUrl: "" });
+        },
+
+        addSection(type) {
+            const baseStyle = {
+                textColor: "",
+                fontFamily: "",
+                bgColor: "",
+                sectionBgUrl: "",
+                sectionBgOpacity: 25
+            };
+            const presets = {
+                navbar: { ...baseStyle, brand: "PyCMS", btnText: "Login", btnUrl: "/login", linksCsv: "Home:/, Features:#features, Contact:#contacto", theme: "dark", animate: false },
+                hero: { ...baseStyle, heading: "Hero Title", subheading: "Hero subtitle text.", btnText: "Explore", btnUrl: "#", mediaUrl: "", loopVideoBg: true, theme: "gradient", animate: true },
+                features: { ...baseStyle, heading: "Features", subheading: "Key highlights.", theme: "light", animate: true, items: [
+                    { title: "Fast", text: "Async FastAPI + PostgreSQL.", mediaUrl: "" },
+                    { title: "Responsive", text: "Mobile-first Tailwind CSS.", mediaUrl: "" },
+                    { title: "Interactive", text: "Powered by Alpine.js.", mediaUrl: "" }
+                ]},
+                video: { ...baseStyle, heading: "Video", subheading: "Watch how it works.", videoUrl: "https://www.youtube.com/watch?v=ooc8QR2WleM", theme: "dark", animate: true },
+                gallery: { ...baseStyle, heading: "Galería Multimedia", subheading: "Explora nuestras fotos y videos destacados.", theme: "dark", animate: true, items: [] },
+                map: { ...baseStyle, heading: "Location", subheading: "Find us on the map.", query: "Ciudad de México", zoom: 13, theme: "light", animate: true },
+                cta: {
+                    ...baseStyle,
+                    heading: "Ready to start?",
+                    subheading: "Launch your site today.",
+                    btnText: "Get started",
+                    btnUrl: "/login",
+                    mediaUrl: "",
+                    loopVideoBg: true,
+                    theme: "gradient",
+                    animate: true
+                },
+                carousel: {
+                    ...baseStyle,
+                    heading: "Galería destacada",
+                    subheading: "Desliza para ver más.",
+                    theme: "dark",
+                    animate: true,
+                    items: []
+                },
+                table: {
+                    ...baseStyle,
+                    heading: "Comparativa",
+                    subheading: "Especificaciones principales.",
+                    headersCsv: "Concepto, Detalle, Estado",
+                    rowsCsv: "Perforación | Alta profundidad | Activo\nCompletación | Control operativo | Activo",
+                    theme: "light",
+                    animate: true
+                },
+                split_media: {
+                    ...baseStyle,
+                    heading: "Nuestros compromisos",
+                    body: "- Compromiso con la Calidad: procesos estructurados.\n- Compromiso con el Medio Ambiente: operación sostenible.\n- Compromiso con la Seguridad: protocolos preventivos.",
+                    mediaUrl: "",
+                    loopVideoBg: true,
+                    mediaSide: "right",
+                    btnText: "",
+                    btnUrl: "",
+                    theme: "light",
+                    animate: true
+                },
+                faq: { ...baseStyle, heading: "FAQ", subheading: "Frequently asked questions.", theme: "light", animate: true, items: [
+                    { title: "Question 1", text: "Answer 1." },
+                    { title: "Question 2", text: "Answer 2." }
+                ]},
+                testimonials: { ...baseStyle, heading: "Testimonials", subheading: "What users say.", theme: "dark", animate: true, items: [
+                    { title: "Ana G.", text: "“Great experience.”" },
+                    { title: "Carlos M.", text: "“Super fast.”" },
+                    { title: "Lucía R.", text: "“Clean and simple.”" }
+                ]},
+                contact: { ...baseStyle, heading: "Contact", subheading: "Send us a message.", actionUrl: "#", theme: "light", animate: true },
+                footer: {
+                    ...baseStyle,
+                    brand: "PyCMS",
+                    logoUrl: "",
+                    address: "",
+                    privacyLabel: "Aviso de privacidad",
+                    privacyUrl: "/terms-privacy",
+                    quickLinksCsv: "Nosotros:/about-us, Contacto:/contact, Servicios:/services",
+                    contactTitle: "Contáctanos",
+                    contactInfo: "",
+                    mediaUrl: "",
+                    loopVideoBg: true,
+                    copyright: "© 2026 PyCMS.",
+                    theme: "dark",
+                    animate: false
                 }
-            ],
+            };
+            const newSection = { id: crypto.randomUUID(), type, data: presets[type] };
+            this.sections.push(newSection);
+            this.activeSectionId = newSection.id;
+        },
 
-            mediaModal: { open: false, items: [], filter: "all", uploading: false, onSelect: null },
+        moveSection(index, delta) {
+            const target = index + delta;
+            if (target < 0 || target >= this.sections.length) return;
+            const [item] = this.sections.splice(index, 1);
+            this.sections.splice(target, 0, item);
+        },
 
-            async openMediaPicker(filter, callback) {
-                this.mediaModal.filter = filter;
-                this.mediaModal.onSelect = callback;
-                this.mediaModal.open = true;
-                const query = filter === "all" ? "" : `?media_type=${filter}`;
-                const res = await fetch(`/admin/media/api${query}`);
-                const data = await res.json();
-                this.mediaModal.items = data.items || [];
-            },
+        removeSection(index) {
+            const [removed] = this.sections.splice(index, 1);
+            if (removed && this.activeSectionId === removed.id) {
+                const next = this.sections[index] || this.sections[index - 1] || null;
+                this.activeSectionId = next ? next.id : null;
+            }
+        },
 
-            async uploadInModal(event) {
-                const file = event.target.files[0];
-                if (!file) return;
-                this.mediaModal.uploading = true;
-                const fd = new FormData();
-                fd.append("file", file);
-                const res = await fetch("/admin/media/upload", { method: "POST", body: fd });
-                this.mediaModal.uploading = false;
-                event.target.value = "";
-                if (res.ok) {
-                    const uploaded = await res.json();
-                    this.mediaModal.items.unshift(uploaded);
-                }
-            },
+        themeClasses(theme, d = {}) {
+            const hasCustomText = Boolean(d && d.textColor && d.textColor.trim());
+            const acc = ACCENTS[this.accent] || ACCENTS.blue;
+            if (theme === "dark") return hasCustomText ? "bg-slate-950" : "bg-slate-950 text-white";
+            if (theme === "gradient") return hasCustomText ? `bg-gradient-to-br ${acc.grad}` : `bg-gradient-to-br ${acc.grad} text-white`;
+            return hasCustomText ? "bg-white" : "bg-white text-slate-900";
+        },
 
-            selectMedia(item) {
-                if (typeof this.mediaModal.onSelect === "function") {
-                    this.mediaModal.onSelect(item.url, item.media_type);
-                }
-                this.mediaModal.open = false;
-            },
+        subTextClass(theme, d = {}) {
+            if (d && d.textColor && d.textColor.trim()) return "opacity-85";
+            return theme === "light" ? "text-slate-600" : "text-slate-300";
+        },
 
-            async changeLang(code) {
-                const fd = new FormData();
-                fd.append("lang", code);
-                await fetch("/admin/settings/lang", { method: "POST", body: fd });
-                const u = new URL(window.location.href);
-                u.searchParams.set("lang", code);
-                window.location.assign(u.toString());
-            },
+        cardClass(theme, d = {}) {
+            const base = theme === "light" ? "bg-slate-50 border-slate-200" : "bg-slate-900/70 border-slate-800";
+            return (d && d.textColor && d.textColor.trim()) ? `${base} text-inherit` : base;
+        },
 
-            autoSlug() {
-                if (!meta.slug) {
-                    this.slug = this.title.toLowerCase()
-                        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-                        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-                }
-            },
+        sectionStyle(d, extraStyle = "") {
+            const parts = [];
+            if (extraStyle) parts.push(extraStyle.replace(/;+$/, ""));
+            if (d && d.bgColor && d.bgColor.trim()) {
+                parts.push(`background-color:${esc(d.bgColor.trim())}`);
+            }
+            if (d && d.textColor && d.textColor.trim()) {
+                parts.push(`color:${esc(d.textColor.trim())}`);
+            }
+            const fontStack = FONT_STACKS[d?.fontFamily || ""] || "";
+            if (fontStack) {
+                parts.push(`font-family:${esc(fontStack)}`);
+            }
+            return parts.length ? `style="${parts.join(";")}"` : "";
+        },
 
-            addItem(sec) {
-                sec.data.items.push({ title: i18n.newItemTitle, text: i18n.newItemText });
-            },
+        renderSectionBgLayer(d) {
+            const bgUrl = (d && d.sectionBgUrl ? d.sectionBgUrl : "").trim();
+            if (!bgUrl) return "";
+            const opacityPct = Number(d.sectionBgOpacity ?? 25);
+            const opacityVal = Math.max(0.05, Math.min(1, opacityPct / 100));
+            return `<div class="absolute inset-0 pointer-events-none select-none z-0" style="background-image:url('${esc(bgUrl)}');background-size:cover;background-position:center;background-repeat:no-repeat;opacity:${opacityVal};"></div>`;
+        },
 
-            addSection(type) {
-                const presets = {
-                    navbar: { brand: "PyCMS", btnText: "Login", btnUrl: "/login", linksCsv: "Home:/, Features:#features, Contact:#contacto", theme: "dark", animate: false },
-                    hero: { heading: "Hero Title", subheading: "Hero subtitle text.", btnText: "Explore", btnUrl: "#", bgVideo: "", bgImage: "", theme: "gradient", animate: true },
-                    features: { heading: "Features", subheading: "Key highlights.", theme: "light", animate: true, items: [
-                        { title: "Fast", text: "Async FastAPI + PostgreSQL." },
-                        { title: "Responsive", text: "Mobile-first Tailwind CSS." },
-                        { title: "Interactive", text: "Powered by Alpine.js." }
-                    ]},
+        animAttrs(enabled) {
+            if (!enabled) return "";
+            return `x-data="{ shown: false }" x-intersect.once="shown = true" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="transition-all duration-700 ease-out"`;
+        },
 
-                    video: { heading: "Video", subheading: "Watch how it works.", videoUrl: "https://www.youtube.com/watch?v=ooc8QR2WleM", theme: "dark", animate: true },
-                    gallery: { heading: "Galería Multimedia", subheading: "Explora nuestras fotos y videos destacados.", theme: "dark", animate: true, items: [] },
-                    map: { heading: "Location", subheading: "Find us on the map.", query: "Ciudad de México", zoom: 13, theme: "light", animate: true },
-                    faq: { heading: "FAQ", subheading: "Frequently asked questions.", theme: "light", animate: true, items: [
-                        { title: "Question 1", text: "Answer 1." },
-                        { title: "Question 2", text: "Answer 2." }
-                    ]},
-                    testimonials: { heading: "Testimonials", subheading: "What users say.", theme: "dark", animate: true, items: [
-                        { title: "Ana G.", text: "“Great experience.”" },
-                        { title: "Carlos M.", text: "“Super fast.”" },
-                        { title: "Lucía R.", text: "“Clean and simple.”" }
-                    ]},
-                    contact: { heading: "Contact", subheading: "Send us a message.", actionUrl: "#", theme: "light", animate: true },
-                    cta: { heading: "Ready to start?", subheading: "Launch your site today.", btnText: "Get started", btnUrl: "/login", theme: "gradient", animate: true },
-                    footer: { brand: "PyCMS", copyright: "© 2026 PyCMS.", theme: "dark", animate: false }
-                };
-                this.sections.push({ id: crypto.randomUUID(), type, data: presets[type] });
-            },
+        renderHtml() {
+            const acc = ACCENTS[this.accent] || ACCENTS.blue;
 
-            moveSection(index, delta) {
-                const target = index + delta;
-                if (target < 0 || target >= this.sections.length) return;
-                const [item] = this.sections.splice(index, 1);
-                this.sections.splice(target, 0, item);
-            },
+            return this.sections.map(sec => {
+                const d = sec.data;
+                const cls = this.themeClasses(d.theme, d);
+                const subCls = this.subTextClass(d.theme, d);
+                const cardCls = this.cardClass(d.theme, d);
+                const anim = this.animAttrs(d.animate);
 
-            removeSection(index) {
-                this.sections.splice(index, 1);
-            },
-
-            themeClasses(theme) {
-                const acc = ACCENTS[this.accent] || ACCENTS.blue;
-                if (theme === "dark") return "bg-slate-950 text-white";
-                if (theme === "gradient") return `bg-gradient-to-br ${acc.grad} text-white`;
-                return "bg-white text-slate-900";
-            },
-
-            animAttrs(enabled) {
-                if (!enabled) return "";
-                return `x-data="{ shown: false }" x-intersect.once="shown = true" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="transition-all duration-700 ease-out"`;
-            },
-
-            renderHtml() {
-                const acc = ACCENTS[this.accent] || ACCENTS.blue;
-
-                return this.sections.map(sec => {
-                    const d = sec.data;
-                    const cls = this.themeClasses(d.theme);
-                    const subCls = d.theme === "light" ? "text-slate-600" : "text-slate-300";
-                    const cardCls = d.theme === "light" ? "bg-slate-50 border-slate-200" : "bg-slate-900/70 border-slate-800";
-                    const anim = this.animAttrs(d.animate);
-
-                    if (sec.type === "navbar") {
-                        const links = (d.linksCsv || "").split(",").map(p => {
-                            const [lbl, href] = p.split(":").map(s => (s || "").trim());
-                            return lbl ? `<a href="${esc(href || '#')}" class="text-sm font-medium hover:opacity-80">${esc(lbl)}</a>` : "";
-                        }).join("");
-                        return `
-<header x-data="{ open: false }" class="${cls} border-b border-slate-800/40 sticky top-0 z-40 backdrop-blur">
-    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <a href="/" class="text-xl font-extrabold tracking-tight">${esc(d.brand)}</a>
+                if (sec.type === "navbar") {
+                    const links = (d.linksCsv || "").split(",").map(p => {
+                        const [lbl, href] = p.split(":").map(s => (s || "").trim());
+                        return lbl ? `<a href="${esc(href || '#')}" class="text-sm font-medium hover:opacity-80 text-inherit">${esc(lbl)}</a>` : "";
+                    }).join("");
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<header x-data="{ open: false }" class="${cls} relative overflow-hidden border-b border-slate-800/40 sticky top-0 z-40 backdrop-blur" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
+    <div class="relative z-10 max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <a href="/" class="text-xl font-extrabold tracking-tight text-inherit">${esc(d.brand)}</a>
         <nav class="hidden md:flex items-center gap-6">${links}</nav>
         <div class="hidden md:block">
             ${d.btnText ? `<a href="${esc(d.btnUrl)}" class="px-4 py-2 rounded-lg text-sm font-semibold ${acc.btn}">${esc(d.btnText)}</a>` : ""}
         </div>
-        <button type="button" @click="open = !open" class="md:hidden p-2 rounded-lg border border-current/20 text-sm">☰</button>
+        <button type="button" @click="open = !open" class="md:hidden p-2 rounded-lg border border-current/20 text-sm text-inherit" aria-label="Toggle menu">☰</button>
     </div>
-    <div x-show="open" x-collapse class="md:hidden px-6 pb-4 flex flex-col gap-3">
+    <div x-show="open" x-collapse class="relative z-10 md:hidden px-6 pb-4 flex flex-col gap-3">
         ${links}
         ${d.btnText ? `<a href="${esc(d.btnUrl)}" class="px-4 py-2 rounded-lg text-sm font-semibold text-center ${acc.btn}">${esc(d.btnText)}</a>` : ""}
     </div>
 </header>`;
-                    }
+                }
 
-if (sec.type === "hero") {
-    const bgVideo = renderHeroBgVideo(d.bgVideo);
-    const bgStyle = d.bgImage
-        ? `style="background-image:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.75)),url('${esc(d.bgImage)}');background-size:cover;background-position:center;"`
-        : "";
-    return `
-<section class="${cls} relative overflow-hidden py-24 px-6" ${bgStyle}>
+                if (sec.type === "hero") {
+                    const rawMedia = d.mediaUrl || d.bgVideo || d.bgImage || "";
+                    const kind = detectMediaType(rawMedia);
+                    const isBgAnim = d.loopVideoBg !== false;
+                    const imgBgCss = (kind === "image" && rawMedia)
+                        ? `background-image:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.75)),url('${esc(rawMedia)}');background-size:cover;background-position:center;`
+                        : "";
+                    const secStyle = this.sectionStyle(d, imgBgCss);
+                    const bgVideo = (kind !== "image" && rawMedia)
+                        ? (isBgAnim
+                            ? renderBackgroundLoopVideo(rawMedia, {
+                                containerClass: "absolute inset-0 overflow-hidden pointer-events-none",
+                                videoClass: "w-full h-full object-cover pointer-events-none select-none",
+                                overlayClass: "absolute inset-0 bg-slate-950/60"
+                            })
+                            : renderUnifiedMedia(rawMedia, { asBgAnim: false }))
+                        : "";
+                    return `
+<section class="${cls} relative overflow-hidden py-24 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
     ${bgVideo}
-    ${bgVideo ? `<div class="absolute inset-0 bg-slate-950/60 pointer-events-none"></div>` : ""}
+    ${(!isBgAnim && bgVideo) ? `<div class="absolute inset-0 bg-slate-950/60 pointer-events-none"></div>` : ""}
     <div ${anim}>
         <div class="relative z-10 max-w-5xl mx-auto text-center space-y-6">
-            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">${esc(d.heading)}</h1>
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-inherit">${esc(d.heading)}</h1>
             <p class="text-lg md:text-xl ${subCls} max-w-2xl mx-auto">${esc(d.subheading)}</p>
             ${d.btnText ? `<div class="pt-2"><a href="${esc(d.btnUrl)}" class="inline-block bg-blue-600 hover:bg-blue-500 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg transition">${esc(d.btnText)}</a></div>` : ""}
         </div>
     </div>
 </section>`;
-}
+                }
 
-                    if (sec.type === "features") {
-                        const cards = (d.items || []).map(it => `
-        <div class="p-6 rounded-2xl border ${cardCls} space-y-2">
-            <h3 class="text-lg font-bold">${esc(it.title)}</h3>
-            <p class="text-sm ${subCls}">${esc(it.text)}</p>
-        </div>`).join("");
-                        return `
-<section id="features" class="${cls} py-20 px-6">
+                if (sec.type === "cta") {
+                    const rawMedia = d.mediaUrl || d.loopVideoUrl || d.bgVideo || d.bgImage || "";
+                    const kind = detectMediaType(rawMedia);
+                    const isBgAnim = d.loopVideoBg !== false;
+                    const imgBgCss = (kind === "image" && rawMedia)
+                        ? `background-image:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.75)),url('${esc(rawMedia)}');background-size:cover;background-position:center;`
+                        : "";
+                    const secStyle = this.sectionStyle(d, imgBgCss);
+                    const bgVideo = (kind !== "image" && rawMedia)
+                        ? (isBgAnim
+                            ? renderBackgroundLoopVideo(rawMedia, {
+                                containerClass: "absolute inset-0 overflow-hidden pointer-events-none",
+                                videoClass: "w-full h-full object-cover pointer-events-none select-none",
+                                overlayClass: "absolute inset-0 bg-slate-950/60"
+                            })
+                            : renderUnifiedMedia(rawMedia, { asBgAnim: false }))
+                        : "";
+                    return `
+<section class="${cls} relative overflow-hidden py-16 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
+    ${bgVideo}
+    ${(!isBgAnim && bgVideo) ? `<div class="absolute inset-0 bg-slate-950/60 pointer-events-none"></div>` : ""}
     <div ${anim}>
-        <div class="max-w-6xl mx-auto space-y-12">
+        <div class="relative z-10 max-w-4xl mx-auto text-center space-y-5">
+            <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
+            <p class="${subCls}">${esc(d.subheading)}</p>
+            ${d.btnText ? `<a href="${esc(d.btnUrl)}" class="inline-block bg-white text-slate-950 hover:bg-slate-200 font-semibold px-7 py-3 rounded-xl transition">${esc(d.btnText)}</a>` : ""}
+        </div>
+    </div>
+</section>`;
+                }
+
+                if (sec.type === "features") {
+                    const cards = (d.items || []).map(it => {
+                        const cardMedia = renderUnifiedMedia(it.mediaUrl || "", {
+                            alt: it.title || "",
+                            asBgAnim: true,
+                            containerClass: "relative w-full h-44 rounded-xl overflow-hidden pointer-events-none",
+                            mediaClass: "w-full h-44 object-cover rounded-xl"
+                        });
+                        return `
+                        <div class="p-6 rounded-2xl border ${cardCls} space-y-3">
+                            ${cardMedia}
+                            <h3 class="text-lg font-bold text-inherit">${esc(it.title)}</h3>
+                            <p class="text-sm ${subCls}">${esc(it.text)}</p>
+                        </div>`;
+                    }).join("");
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
+    <div ${anim}>
+        <div class="relative z-10 max-w-6xl mx-auto space-y-12">
             <div class="text-center space-y-3 max-w-2xl mx-auto">
-                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
                 <p class="${subCls}">${esc(d.subheading)}</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${cards}</div>
         </div>
     </div>
 </section>`;
-                    }
+                }
 
-                    if (sec.type === "video") {
-                        const embedSrc = toVideoEmbed(d.videoUrl);
-                        return `
-<section class="${cls} py-20 px-6">
+                if (sec.type === "video") {
+                    const embedSrc = toVideoEmbed(d.videoUrl);
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
     <div ${anim}>
-        <div class="max-w-4xl mx-auto space-y-8 text-center">
+        <div class="relative z-10 max-w-4xl mx-auto space-y-8 text-center">
             <div class="space-y-3">
-                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
                 <p class="${subCls}">${esc(d.subheading)}</p>
             </div>
             <div class="aspect-w-16 aspect-h-9 rounded-2xl overflow-hidden shadow-2xl border border-slate-800/30">
-                <iframe src="${esc(embedSrc)}" class="w-full h-full" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <iframe src="${esc(embedSrc)}" title="${esc(d.heading || 'Video')}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
             </div>
         </div>
     </div>
 </section>`;
-                    }
+                }
 
-                    if (sec.type === "map") {
-                        const q = encodeURIComponent(d.query || "Ciudad de México");
-                        const z = Number(d.zoom) || 13;
-                        const mapSrc = `https://maps.google.com/maps?q=${q}&t=&z=${z}&ie=UTF8&iwloc=&output=embed`;
-                        return `
-<section class="${cls} py-20 px-6">
+                if (sec.type === "map") {
+                    const q = encodeURIComponent(d.query || "Ciudad de México");
+                    const z = Number(d.zoom) || 13;
+                    const mapSrc = `https://maps.google.com/maps?q=${q}&t=&z=${z}&ie=UTF8&iwloc=&output=embed`;
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
     <div ${anim}>
-        <div class="max-w-5xl mx-auto space-y-8">
+        <div class="relative z-10 max-w-5xl mx-auto space-y-8">
             <div class="text-center space-y-3">
-                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
                 <p class="${subCls}">${esc(d.subheading)}</p>
             </div>
             <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-200/30 h-96">
-                <iframe src="${mapSrc}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                <iframe src="${mapSrc}" title="${esc(d.heading || 'Map')}" class="w-full h-full border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
         </div>
     </div>
 </section>`;
-                    }
+                }
 
-                    if (sec.type === "faq") {
-                        const items = (d.items || []).map(it => `
-        <div x-data="{ open: false }" class="rounded-xl border ${cardCls} overflow-hidden">
-            <button type="button" @click="open = !open" class="w-full px-6 py-4 text-left font-semibold flex items-center justify-between">
-                <span>${esc(it.title)}</span>
-                <span class="transition-transform duration-200" :class="open ? 'rotate-180' : ''">▾</span>
-            </button>
-            <div x-show="open" x-collapse class="px-6 pb-4 text-sm ${subCls}">
-                ${esc(it.text)}
-            </div>
-        </div>`).join("");
-                        return `
-<section class="${cls} py-20 px-6">
+                if (sec.type === "faq") {
+                    const items = (d.items || []).map(it => `
+                        <div x-data="{ open: false }" class="rounded-xl border ${cardCls} overflow-hidden">
+                            <button type="button" @click="open = !open" class="w-full px-6 py-4 text-left font-semibold flex items-center justify-between text-inherit">
+                                <span>${esc(it.title)}</span>
+                                <span class="transition-transform duration-200" :class="open ? 'rotate-180' : ''">▾</span>
+                            </button>
+                            <div x-show="open" x-collapse class="px-6 pb-4 text-sm ${subCls}">
+                                ${esc(it.text)}
+                            </div>
+                        </div>`).join("");
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
     <div ${anim}>
-        <div class="max-w-3xl mx-auto space-y-8">
+        <div class="relative z-10 max-w-3xl mx-auto space-y-8">
             <div class="text-center space-y-3">
-                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
                 <p class="${subCls}">${esc(d.subheading)}</p>
             </div>
             <div class="space-y-3">${items}</div>
         </div>
     </div>
 </section>`;
-                    }
+                }
 
-                    if (sec.type === "testimonials") {
-                        const cards = (d.items || []).map(it => `
-        <div class="p-6 rounded-2xl border ${cardCls} space-y-3">
-            <div class="text-amber-400 text-sm">★★★★★</div>
-            <p class="text-sm ${subCls}">${esc(it.text)}</p>
-            <div class="text-xs font-semibold">${esc(it.title)}</div>
-        </div>`).join("");
-                        return `
-<section class="${cls} py-20 px-6">
+                if (sec.type === "testimonials") {
+                    const cards = (d.items || []).map(it => `
+                        <div class="p-6 rounded-2xl border ${cardCls} space-y-3">
+                            <div class="text-amber-400 text-sm">★★★★★</div>
+                            <p class="text-sm ${subCls}">${esc(it.text)}</p>
+                            <div class="text-xs font-semibold text-inherit">${esc(it.title)}</div>
+                        </div>`).join("");
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
     <div ${anim}>
-        <div class="max-w-6xl mx-auto space-y-12">
+        <div class="relative z-10 max-w-6xl mx-auto space-y-12">
             <div class="text-center space-y-3 max-w-2xl mx-auto">
-                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
                 <p class="${subCls}">${esc(d.subheading)}</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${cards}</div>
         </div>
     </div>
 </section>`;
-                    }
+                }
 
-                    if (sec.type === "contact") {
-                        const inputCls = d.theme === "light" ? "bg-white border-slate-300 text-slate-900" : "bg-slate-900 border-slate-700 text-white";
+                if (sec.type === "carousel") {
+                    const items = d.items || [];
+                    const slides = items.map((it, idx) => {
+                        const slideMedia = renderUnifiedMedia(it.url, {
+                            alt: it.caption || "",
+                            type: it.type || "",
+                            asBgAnim: true,
+                            containerClass: "relative w-full h-80 md:h-[28rem] overflow-hidden pointer-events-none",
+                            mediaClass: "w-full h-80 md:h-[28rem] object-cover"
+                        });
                         return `
-<section id="contacto" class="${cls} py-20 px-6">
+                        <div x-show="idx === ${idx}">
+                            <div class="relative">
+                                ${slideMedia}
+                                <button type="button" @click="idx = idx > 0 ? idx - 1 : total - 1"
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 z-10 bg-slate-950/75 text-white px-3 py-2 rounded-lg" aria-label="Anterior">‹</button>
+                                <button type="button" @click="idx = (idx + 1) % total"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 z-10 bg-slate-950/75 text-white px-3 py-2 rounded-lg" aria-label="Siguiente">›</button>
+                            </div>
+                            ${it.caption ? `<div class="p-4 text-sm ${subCls}">${esc(it.caption)}</div>` : ""}
+                        </div>`;
+                    }).join("");
+                    const total = items.length;
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
     <div ${anim}>
-        <div class="max-w-xl mx-auto space-y-8">
+        <div class="relative z-10 max-w-5xl mx-auto space-y-8">
             <div class="text-center space-y-3">
-                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            ${total > 0 ? `
+            <div x-data="{ idx: 0, total: ${total} }" class="rounded-2xl overflow-hidden border ${cardCls}">
+                ${slides}
+            </div>` : ""}
+        </div>
+    </div>
+</section>`;
+                }
+
+                if (sec.type === "table") {
+                    const headers = (d.headersCsv || "").split(",").map(s => s.trim()).filter(Boolean);
+                    const rows = (d.rowsCsv || "").split("\n").map(line => line.trim()).filter(Boolean)
+                        .map(line => line.split("|").map(cell => cell.trim()));
+                    const ths = headers.map(h => `<th class="px-4 py-3 text-left font-semibold text-inherit">${esc(h)}</th>`).join("");
+                    const trs = rows.map(r => `
+                        <tr class="border-t border-slate-700/30">
+                            ${r.map(c => `<td class="px-4 py-3 ${subCls}">${esc(c)}</td>`).join("")}
+                        </tr>`).join("");
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
+    <div ${anim}>
+        <div class="relative z-10 max-w-5xl mx-auto space-y-8">
+            <div class="text-center space-y-3">
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
+                <p class="${subCls}">${esc(d.subheading)}</p>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border ${cardCls}">
+                <table class="w-full text-sm border-collapse">
+                    <thead><tr>${ths}</tr></thead>
+                    <tbody>${trs}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>`;
+                }
+
+                if (["split_media", "split_text", "split_video"].includes(sec.type)) {
+                    const lines = (d.body || "").split("\n").map(l => l.trim()).filter(Boolean);
+                    const blocks = lines.map(l => l.startsWith("- ")
+                        ? `<li class="ml-5 list-disc ${subCls}">${esc(l.slice(2))}</li>`
+                        : `<p class="${subCls} leading-relaxed">${esc(l)}</p>`).join("");
+                    const side = d.mediaSide || d.imageSide || "right";
+                    const textOrder = side === "left" ? "md:order-2" : "md:order-1";
+                    const mediaOrder = side === "left" ? "md:order-1" : "md:order-2";
+                    const rawMedia = d.mediaUrl || d.loopVideoUrl || d.videoUrl || d.imageUrl || "";
+                    const mediaHtml = renderUnifiedMedia(rawMedia, {
+                        alt: d.heading || "",
+                        asBgAnim: d.loopVideoBg !== false,
+                        containerClass: "relative w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-xl pointer-events-none",
+                        mediaClass: "w-full h-72 md:h-96 object-cover rounded-2xl shadow-xl"
+                    });
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
+    <div ${anim}>
+        <div class="relative z-10 max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+            <div class="space-y-4 ${textOrder}">
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
+                <div class="space-y-3">${blocks}</div>
+                ${d.btnText ? `<div class="pt-2"><a href="${esc(d.btnUrl)}" class="inline-block px-6 py-3 rounded-xl font-semibold ${acc.btn}">${esc(d.btnText)}</a></div>` : ""}
+            </div>
+            <div class="${mediaOrder}">${mediaHtml}</div>
+        </div>
+    </div>
+</section>`;
+                }
+
+                if (sec.type === "contact") {
+                    const inputCls = d.theme === "light" ? "bg-white border-slate-300 text-slate-900" : "bg-slate-900 border-slate-700 text-white";
+                    const secStyle = this.sectionStyle(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
+    <div ${anim}>
+        <div class="relative z-10 max-w-xl mx-auto space-y-8">
+            <div class="text-center space-y-3">
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
                 <p class="${subCls}">${esc(d.subheading)}</p>
             </div>
             <form action="${esc(d.actionUrl)}" method="POST" class="space-y-4">
-                <input type="text" name="name" placeholder="${esc(i18n.contactName)}" required class="w-full rounded-xl ${inputCls}">
-                <input type="email" name="email" placeholder="${esc(i18n.contactEmail)}" required class="w-full rounded-xl ${inputCls}">
-                <textarea name="message" rows="4" placeholder="${esc(i18n.contactMessage)}" required class="w-full rounded-xl ${inputCls}"></textarea>
+                <input type="text" name="name" placeholder="${esc(i18n.contactName)}" aria-label="${esc(i18n.contactName)}" required class="w-full rounded-xl ${inputCls}">
+                <input type="email" name="email" placeholder="${esc(i18n.contactEmail)}" aria-label="${esc(i18n.contactEmail)}" required class="w-full rounded-xl ${inputCls}">
+                <textarea name="message" rows="4" placeholder="${esc(i18n.contactMessage)}" aria-label="${esc(i18n.contactMessage)}" required class="w-full rounded-xl ${inputCls}"></textarea>
                 <button type="submit" class="w-full py-3 rounded-xl font-semibold transition ${acc.btn}">${esc(i18n.contactSend)}</button>
             </form>
         </div>
     </div>
 </section>`;
-                    }
+                }
 
-                    if (sec.type === "cta") {
-                        return `
-<section class="${cls} py-16 px-6">
-    <div ${anim}>
-        <div class="max-w-4xl mx-auto text-center space-y-5">
-            <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
-            <p class="${subCls}">${esc(d.subheading)}</p>
-            ${d.btnText ? `<a href="${esc(d.btnUrl)}" class="inline-block bg-white text-slate-950 hover:bg-slate-200 font-semibold px-7 py-3 rounded-xl transition">${esc(d.btnText)}</a>` : ""}
+                if (sec.type === "footer") {
+                    const quickLinks = (d.quickLinksCsv || "").split(",").map(p => {
+                        const [lbl, href] = p.split(":").map(s => (s || "").trim());
+                        return lbl ? `<li><a href="${esc(href || '#')}" class="hover:underline text-inherit">${esc(lbl)}</a></li>` : "";
+                    }).join("");
+                    const addrHtml = esc(d.address || "").replace(/\n/g, "<br>");
+                    const contactHtml = esc(d.contactInfo || "").replace(/\n/g, "<br>");
+                    const rawMedia = d.mediaUrl || d.loopVideoUrl || "";
+                    const kind = detectMediaType(rawMedia);
+                    const isBgAnim = d.loopVideoBg !== false;
+                    const imgBgCss = (kind === "image" && rawMedia)
+                        ? `background-image:linear-gradient(rgba(2,6,23,.75),rgba(2,6,23,.85)),url('${esc(rawMedia)}');background-size:cover;background-position:center;`
+                        : "";
+                    const footerBgVideo = (kind !== "image" && rawMedia)
+                        ? (isBgAnim
+                            ? renderBackgroundLoopVideo(rawMedia, {
+                                containerClass: "absolute inset-0 overflow-hidden pointer-events-none",
+                                videoClass: "w-full h-full object-cover pointer-events-none select-none",
+                                overlayClass: "absolute inset-0 bg-slate-950/70"
+                            })
+                            : renderUnifiedMedia(rawMedia, { asBgAnim: false }))
+                        : "";
+                    const secStyle = this.sectionStyle(d, imgBgCss);
+                    return `
+<footer class="${cls} relative overflow-hidden py-14 px-6 border-t border-slate-800/40" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
+    ${footerBgVideo}
+    ${(!isBgAnim && footerBgVideo) ? `<div class="absolute inset-0 bg-slate-950/70 pointer-events-none"></div>` : ""}
+    <div class="relative z-10 max-w-6xl mx-auto space-y-10">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
+            <div class="space-y-3">
+                ${d.logoUrl ? `<img src="${esc(d.logoUrl)}" alt="${esc(d.brand)}" style="height: 140px;" class="w-auto object-contain">` : `<div class="font-bold text-lg text-inherit">${esc(d.brand)}</div>`}
+                ${addrHtml ? `<p class="${subCls} leading-relaxed">${addrHtml}</p>` : ""}
+            </div>
+            <div class="space-y-2">
+                <h3 class="font-bold text-base text-inherit">${esc(d.privacyLabel || "Aviso de privacidad")}</h3>
+                ${d.privacyUrl ? `<a href="${esc(d.privacyUrl)}" class="${subCls} hover:underline">Consultar documento</a>` : ""}
+            </div>
+            <div class="space-y-2">
+                <h3 class="font-bold text-base text-inherit">Enlaces rápidos</h3>
+                <ul class="space-y-1.5 ${subCls}">${quickLinks}</ul>
+            </div>
+            <div class="space-y-2">
+                <h3 class="font-bold text-base text-inherit">${esc(d.contactTitle || "Contáctanos")}</h3>
+                ${contactHtml ? `<p class="${subCls} leading-relaxed">${contactHtml}</p>` : ""}
+            </div>
+        </div>
+        <div class="pt-6 border-t border-slate-800/40 text-center text-xs ${subCls}">
+            ${esc(d.copyright)}
         </div>
     </div>
-</section>`;
-                    }
-
-                    if (sec.type === "footer") {
-                        return `
-<footer class="${cls} py-10 px-6 border-t border-slate-800/40">
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-sm ${subCls}">
-        <span class="font-bold text-base">${esc(d.brand)}</span>
-        <span>${esc(d.copyright)}</span>
-    </div>
 </footer>`;
-                    }
+                }
 
                 if (sec.type === "gallery") {
                     const mediaCards = (d.items || []).map(it => {
-                        const mediaEl = it.type === "video"
-                            ? `<video src="${esc(it.url)}" controls preload="metadata" class="w-full h-64 object-cover"></video>`
+                        const kind = detectMediaType(it.url, it.type || "");
+                        const mediaEl = (kind === "video" || kind === "youtube" || kind === "vimeo")
+                            ? renderUnifiedMedia(it.url, {
+                                alt: it.caption || "",
+                                type: kind,
+                                asBgAnim: false,
+                                mediaClass: "w-full h-64 object-cover"
+                            })
                             : `<img src="${esc(it.url)}" alt="${esc(it.caption)}" loading="lazy" class="w-full h-64 object-cover">`;
                         return `
-        <figure class="rounded-2xl overflow-hidden border ${cardCls}">
-            ${mediaEl}
-            ${it.caption ? `<figcaption class="p-3 text-sm ${subCls}">${esc(it.caption)}</figcaption>` : ""}
-        </figure>`;
+                            <figure class="rounded-2xl overflow-hidden border ${cardCls}">
+                                ${mediaEl}
+                                ${it.caption ? `<figcaption class="p-3 text-sm ${subCls}">${esc(it.caption)}</figcaption>` : ""}
+                            </figure>`;
                     }).join("");
-
+                    const secStyle = this.sectionStyle(d);
                     return `
-<section class="${cls} py-20 px-6">
+<section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+    ${this.renderSectionBgLayer(d)}
     <div ${anim}>
-        <div class="max-w-6xl mx-auto space-y-10">
+        <div class="relative z-10 max-w-6xl mx-auto space-y-10">
             <div class="text-center space-y-3 max-w-2xl mx-auto">
-                <h2 class="text-3xl md:text-4xl font-bold">${esc(d.heading)}</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
                 <p class="${subCls}">${esc(d.subheading)}</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">${mediaCards}</div>
@@ -713,59 +1499,56 @@ if (sec.type === "hero") {
 </section>`;
                 }
 
-                    return "";
-                }).join("\n");
-            },
+                return "";
+            }).join("\n");
+        },
 
-            savePage() {
-                if (!this.title.trim() || !this.slug.trim()) {
-                    alert(i18n.alertRequired);
-                    return;
-                }
-                document.getElementById("hidden-content").value = this.renderHtml();
-                document.getElementById("hidden-blocks").value = JSON.stringify({
-                    builder: "alpine-tailwind",
-                    accent: this.accent,
-                    sections: this.sections
-                });
-                document.getElementById("builder-form").submit();
+        savePage() {
+            if (!this.title.trim() || !this.slug.trim()) {
+                alert(i18n.alertRequired);
+                return;
             }
-        };
-    }
-    </script>
-<!-- Modal Selector Multimedia -->
-<div x-show="mediaModal.open" x-cloak
-     class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div @click.outside="mediaModal.open = false"
-         class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-        <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3">
-            <h3 class="font-bold text-white text-sm">🖼️ {{ _('media_title') }}</h3>
-            <div class="flex items-center gap-2">
-                <label class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">
+            document.getElementById("hidden-content").value = this.renderHtml();
+            document.getElementById("hidden-blocks").value = JSON.stringify({
+                builder: "alpine-tailwind",
+                accent: this.accent,
+                sections: this.sections
+            });
+            document.getElementById("builder-form").submit();
+        }
+    };
+}
+</script>
+
+<div x-show="mediaModal.open" x-cloak class="builder-modal-backdrop">
+    <div @click.outside="mediaModal.open = false" class="builder-modal-card">
+        <div class="builder-modal-header">
+            <h3 class="builder-modal-title">🖼️ {{ _('media_title') }}</h3>
+            <div class="builder-modal-actions">
+                <label class="builder-upload-btn">
                     <span x-show="!mediaModal.uploading">+ {{ _('media_btn_upload') }}</span>
                     <span x-show="mediaModal.uploading">{{ _('media_uploading') }}</span>
-                    <input type="file" accept="image/*,video/*" @change="uploadInModal($event)" class="hidden">
+                    <input type="file" accept="image/*,video/*" @change="uploadInModal($event)" class="sr-only-input">
                 </label>
-                <button type="button" @click="mediaModal.open = false" class="text-slate-400 hover:text-white px-2">✕</button>
+                <button type="button" @click="mediaModal.open = false" class="builder-close-btn" aria-label="Close">✕</button>
             </div>
         </div>
 
-        <div class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div class="builder-modal-grid">
             <template x-for="m in mediaModal.items" :key="m.filename">
-                <button type="button" @click="selectMedia(m)"
-                        class="group bg-slate-950 border border-slate-800 hover:border-blue-500 rounded-xl overflow-hidden text-left transition">
-                    <div class="h-32 bg-black flex items-center justify-center overflow-hidden">
+                <button type="button" @click="selectMedia(m)" class="builder-media-card">
+                    <div class="builder-media-thumb">
                         <template x-if="m.media_type === 'image'">
-                            <img :src="m.url" class="w-full h-full object-cover group-hover:scale-105 transition">
+                            <img :src="m.url" :alt="m.filename">
                         </template>
                         <template x-if="m.media_type === 'video'">
-                            <video :src="m.url" muted preload="metadata" class="w-full h-full object-cover"></video>
+                            <video :src="m.url" muted preload="metadata"></video>
                         </template>
                     </div>
-                    <div class="p-2 text-[11px] text-slate-300 truncate" x-text="m.filename"></div>
+                    <div class="builder-media-name" x-text="m.filename"></div>
                 </button>
             </template>
-            <p x-show="mediaModal.items.length === 0" class="col-span-full text-center text-slate-400 text-sm py-8">
+            <p x-show="mediaModal.items.length === 0" class="builder-media-empty">
                 {{ _('media_empty') }}
             </p>
         </div>

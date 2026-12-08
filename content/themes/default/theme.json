@@ -5,6 +5,8 @@
     "description": "Tema base global de PyCMS.",
     "styles": {
         "external": [],
-        "internal": []
+        "internal": [
+            "assets/style.css"
+        ]
     }
 }
