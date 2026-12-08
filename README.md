@@ -3,7 +3,7 @@
 [![Python](https://img.shields.io/badge/Python-3.15-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Async-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![Version](https://img.shields.io/badge/Version-0.2612.07.0%20Beta-blue)](https://github.com/DevSACO/PyCMS/blob/main/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.2612.07.0%20Beta-blue)](https://github.com/DevSACO/PyCMS/blob/master/CHANGELOG.md)
 
 **PyCMS** es un gestor de contenidos (CMS) ligero, modular, bilingüe y 100% asíncrono construido con **Python 3.15**, **FastAPI**, **PostgreSQL**, **Redis**, **Tailwind CSS** y **Alpine.js**.
 
