@@ -1,5 +1,6 @@
 # core/plugins.py
 import importlib.util
+import re
 import sys
 import logging
 from pathlib import Path
@@ -57,6 +58,9 @@ class PluginManager:
         for plugin_path in self.plugins_dir.iterdir():
             if plugin_path.is_dir() and (plugin_path / "main.py").is_file():
                 plugin_name = plugin_path.name
+                if not re.fullmatch(r"[A-Za-z0-9_-]+", plugin_name):
+                    logger.warning(f"Nombre de plugin ignorado por seguridad: {plugin_name}")
+                    continue
                 if plugin_name not in self._registry:
                     self._registry[plugin_name] = PluginInfo(
                         name=plugin_name,

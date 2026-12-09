@@ -39,8 +39,6 @@ async def lifespan(app: FastAPI):
     await init_settings()
 
     await theme_manager.load_active_theme_from_db()
-    plugin_manager.activate_all()
-    hooks.do_action("cms_init")
 
     yield
 
@@ -101,6 +99,12 @@ app.include_router(admin_router)
 app.include_router(media_router)
 app.include_router(settings_router)
 
+if not getattr(app, "_plugins_bootstrapped", False):
+    app._plugins_bootstrapped = True
+    plugin_manager.activate_all()
+    hooks.do_action("cms_init")
+    hooks.do_action("admin_register_routes", app)
+
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon_redirect():
     favicon_url = get_site_favicon()
@@ -110,11 +114,57 @@ async def favicon_redirect():
 
 # Definimos una ruta que capture cualquier path, ej: midominio.com/mi-primer-post
 # Usamos {slug:path} para que también capture URLs con subniveles (ej: /categoria/mi-post)
+@app.get("/fonts/custom.css", include_in_schema=False)
+async def custom_fonts_stylesheet() -> Response:
+    """Genera reglas @font-face dinámicas para tipografías subidas en content/uploads."""
+    format_map = {
+        ".woff2": "woff2",
+        ".woff": "woff",
+        ".ttf": "truetype",
+        ".otf": "opentype",
+    }
+    rules: list[str] = []
+    if UPLOADS_DIR.exists():
+        for path in sorted(UPLOADS_DIR.iterdir()):
+            if not path.is_file():
+                continue
+            ext = path.suffix.lower()
+            if ext not in format_map:
+                continue
+            raw_stem = path.stem
+            clean_name = raw_stem[9:] if len(raw_stem) > 9 and raw_stem[8] == "_" else raw_stem
+            font_family = clean_name.replace("-", " ").replace("_", " ").strip() or raw_stem
+            fmt = format_map[ext]
+            rules.append(
+                f'@font-face {{\n'
+                f'  font-family: "{font_family}";\n'
+                f'  src: url("/uploads/{path.name}") format("{fmt}");\n'
+                f'  font-weight: 100 900;\n'
+                f'  font-style: normal;\n'
+                f'  font-display: swap;\n'
+                f'}}'
+            )
+    return Response(content="\n\n".join(rules), media_type="text/css")
+
+
 @app.get("/{slug:path}")
 async def serve_page(request: Request, slug: str = "home"):
     target_slug = slug.strip("/") or "home"
     post_data = await get_post_by_slug(target_slug)
     if not post_data:
+        page_404 = await get_post_by_slug("404")
+        if page_404:
+            page_404 = hooks.apply_filters("the_post_data", page_404)
+            tpl_404 = theme_manager.resolve_template(
+                post_type=page_404.get("post_type", "post") if isinstance(page_404, dict) else getattr(page_404, "post_type", "post"),
+                custom_template=(page_404.get("meta", {}) if isinstance(page_404, dict) else getattr(page_404, "meta", {}) or {}).get("template"),
+            )
+            return theme_manager.templates.TemplateResponse(
+                request=request,
+                name=tpl_404,
+                context={"post": page_404},
+                status_code=404,
+            )
         raise HTTPException(status_code=404, detail="Página no encontrada")
 
     post_data = hooks.apply_filters("the_post_data", post_data)

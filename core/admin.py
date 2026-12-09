@@ -11,6 +11,7 @@ from core.crud import (
     get_post_by_id,
     update_post,
 )
+from core.hooks import hooks
 from core.i18n import _, translator
 from core.security import get_current_admin
 from core.themes import theme_manager
@@ -34,6 +35,7 @@ admin_templates.env.globals["_"] = _
 admin_templates.env.globals["get_lang"] = translator.get_lang
 admin_templates.env.globals["available_langs"] = lambda: translator.available_languages
 admin_templates.env.globals["lang_name"] = translator.get_lang_name
+admin_templates.env.globals["hooks"] = hooks
 
 def normalize_slug(raw_slug: str) -> str:
     """Valida y normaliza slugs usando re.prefixmatch() de Python 3.15."""

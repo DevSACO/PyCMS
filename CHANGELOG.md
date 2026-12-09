@@ -16,6 +16,20 @@ El proyecto utiliza un esquema de versionado `MAJOR.YYMM.DD.REV` (ej. `0.2611.30
 
 ---
 
+## [0.2612.09.0] - 2026-12-09 (RC)
+
+### Added (Añadido)
+- **Page Builder — 20 acentos de color (`ACCENTS`):** Se amplió el selector de acentos de 5 a 20 opciones con degradados y botones, incluyendo 4 variantes neón (`neon_cyan`, `neon_pink`, `neon_lime`, `neon_purple`).
+- **Page Builder — Nuevo bloque `Espacio auto` (`spacer`):** Relleno vertical configurable (`Automático` ajustado al alto visible del navegador o alturas fijas en `vh`) en escritorio, oculto automáticamente en móvil (`< 768px`) y en vista previa móvil, con pestañas dedicadas **`Relleno`** y **`Fondo`**.
+- **Page Builder — Nuevo bloque `Párrafo` (`paragraph`) y bloques de código raw:** Soporte para textos largos, listas con `- ` y bloques de código delimitados por `<code>...</code>` (o `[code]...[/code]` / ```` ``` ````) preservando indentaciones, espacios y comillas/etiquetas HTML escapadas sin ejecución en el navegador.
+- **Deslizamiento horizontal en `Texto` (`hSlideMode`):** Opción de desplazamiento horizontal (`slide_left`, `slide_right` y `marquee` continuo) sobre encabezado, subtítulo y cuerpo, con ajuste responsivo en escritorio y desactivado en móvil.
+- **Secciones iniciales por defecto en Page Builder:** Las páginas nuevas se inicializan con `Navbar`, `Hero`, `Spacer` y `Footer`.
+- **Página `404` editable en primera instalación:** `core/install.py` crea automáticamente la página `404` (`post_type="page"`) editable desde el Page Builder y `__main__.py` la sirve con estado HTTP `404` ante rutas inexistentes.
+
+### Fixed (Corregido)
+- **Traducción y sanitización de `Raw HTML`:** Se corrigió la clave de traducción de la herramienta Raw en Editor.js y los archivos de `locales/` y se añadió sanitización en cliente y servidor (`sanitize_post_html`) para bloquear `<script>`, `<iframe>`, atributos `on*` y URIs peligrosas en entradas (`post`).
+- **Animación horizontal en vista pública y móvil:** Se incluyeron los estilos de deslizamiento en los temas/plantillas públicos y se limitó el movimiento continuo a pantallas de escritorio de forma responsiva para evitar recortes al redimensionar o en móvil.
+
 ## [0.2612.07.0] - 2026-12-07 (Beta)
 
 ### Added (Añadido)

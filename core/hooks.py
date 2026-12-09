@@ -1,4 +1,7 @@
 from collections import defaultdict
+from core.logger import get_logger
+
+logger = get_logger("Hooks")
 
 class HookManager:
     def __init__(self):
@@ -15,7 +18,10 @@ class HookManager:
         if tag in self.actions:
             for priority in sorted(self.actions[tag].keys()):
                 for func in self.actions[tag][priority]:
-                    func(*args, **kwargs)
+                    try:
+                        func(*args, **kwargs)
+                    except Exception as exc:
+                        logger.error(f"Error en acción '{tag}' (prioridad {priority}): {exc}", exc_info=True)
 
     def add_filter(self, tag, func, priority=10):
         """Registra una función para modificar un valor."""
@@ -30,9 +36,12 @@ class HookManager:
         if tag in self.actions:
             for priority in sorted(self.actions[tag].keys()):
                 for func in self.actions[tag][priority]:
-                    resultado = func(*args, **kwargs)
-                    if isinstance(resultado, str):
-                        html_output.append(resultado)
+                    try:
+                        resultado = func(*args, **kwargs)
+                        if isinstance(resultado, str):
+                            html_output.append(resultado)
+                    except Exception as exc:
+                        logger.error(f"Error en acción HTML '{tag}' (prioridad {priority}): {exc}", exc_info=True)
         return "\n".join(html_output)
 
     def apply_filters(self, tag, value, *args, **kwargs):
@@ -40,8 +49,11 @@ class HookManager:
         if tag in self.filters:
             for priority in sorted(self.filters[tag].keys()):
                 for func in self.filters[tag][priority]:
-                    # El valor se va reescribiendo en cascada
-                    value = func(value, *args, **kwargs)
+                    try:
+                        # El valor se va reescribiendo en cascada
+                        value = func(value, *args, **kwargs)
+                    except Exception as exc:
+                        logger.error(f"Error en filtro '{tag}' (prioridad {priority}): {exc}", exc_info=True)
         return value
 
 # Instancia global para ser importada por el Core y los Plugins

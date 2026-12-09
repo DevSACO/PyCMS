@@ -202,11 +202,363 @@
             border-color: #60a5fa;
             color: #ffffff;
         }
-    </style>
+    
+.builder-tab-card,
+.builder-tab-body,
+.builder-tab-body input,
+.builder-tab-body textarea,
+.builder-tab-body select {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+
+.builder-sidebar {
+  width: 430px;
+}
+
+.builder-inner-tab {
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder-inner-tab-btn {
+  width: 100%;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 7px;
+  padding: 7px 10px;
+  color: #e2e8f0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.builder-inner-tab-btn:hover,
+.builder-inner-tab-btn.is-open {
+  border-color: #3b82f6;
+  background: rgba(37, 99, 235, 0.16);
+  color: #ffffff;
+}
+
+.builder-inner-tab-caret {
+  font-size: 10px;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+
+.builder-inner-tab-btn.is-open .builder-inner-tab-caret {
+  transform: rotate(90deg);
+  color: #60a5fa;
+}
+
+.builder-inner-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+
+.builder-header-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.builder-header-tab-btn {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.builder-header-tab-btn:hover,
+.builder-header-tab-btn.is-active {
+  background: rgba(37, 99, 235, 0.28);
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+
+/* Sidebar unificado estilo Elementor + Mureka */
+.builder-sidebar {
+  width: 416px;
+  background: #141619;
+  border-inline-end: 1px solid #262930;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 13px;
+  color: #e2e8f0;
+  padding: 16px;
+  gap: 18px;
+}
+
+.builder-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.editor-meta-card {
+  background: #1b1e23;
+  border: 1px solid #2a2e37;
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.editor-field label,
+.builder-gallery-title,
+.builder-field-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #cbd5e1;
+  margin-bottom: 5px;
+}
+
+.builder-sidebar input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
+.builder-sidebar textarea,
+.builder-sidebar select {
+  background-color: #101215;
+  color: #f8fafc;
+  border: 1px solid #2e333d;
+  border-radius: 7px;
+  font-size: 13px;
+  padding: 7px 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.builder-sidebar input:not([type="checkbox"]):not([type="range"]):not([type="color"]):focus,
+.builder-sidebar textarea:focus,
+.builder-sidebar select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+  outline: none;
+}
+
+.builder-block-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.builder-block-btn {
+  background: #1c1f24;
+  border: 1px solid #2b2f38;
+  border-radius: 8px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #d1d5db;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.builder-block-btn svg {
+  width: 26px;
+  height: 26px;
+  stroke: #9ca3af;
+  stroke-width: 1.65;
+  fill: none;
+  transition: stroke 0.16s ease, transform 0.16s ease;
+}
+
+.builder-block-btn:hover {
+  background: #23272f;
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.65);
+}
+
+.builder-block-btn:hover svg {
+  stroke: #38bdf8;
+  transform: scale(1.06);
+}
+
+.builder-header-tab-btn.is-active {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: #38bdf8;
+  color: #7dd3fc;
+}
+
+.sr-only-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+.builder-add-block-toggle {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+}
+
+.builder-add-block-toggle .builder-section-label {
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.builder-add-block-arrow {
+  font-size: 12px;
+  color: #94a3b8;
+  line-height: 1;
+  transition: transform 0.2s ease, color 0.15s ease;
+  flex-shrink: 0;
+}
+
+.builder-add-block-toggle:hover .builder-add-block-arrow,
+.builder-add-block-toggle:hover .builder-section-label {
+  color: #f8fafc;
+}
+
+.builder-add-block-arrow.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+
+.builder-upload-font-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px dashed rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.08);
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.builder-upload-font-btn:hover {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.builder-upload-font-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.builder-anim-submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+
+[data-text-scale="0.5"] h1, [data-text-scale="0.5"] h2, [data-text-scale="0.5"] h3,
+[data-text-scale="0.5"] p, [data-text-scale="0.5"] a, [data-text-scale="0.5"] span, [data-text-scale="0.5"] li {
+  font-size: clamp(0.65rem, calc(1em * 0.5), 3rem);
+}
+[data-text-scale="0.75"] h1, [data-text-scale="0.75"] h2, [data-text-scale="0.75"] h3,
+[data-text-scale="0.75"] p, [data-text-scale="0.75"] a, [data-text-scale="0.75"] span, [data-text-scale="0.75"] li {
+  font-size: clamp(0.75rem, calc(1em * 0.75), 3.5rem);
+}
+[data-text-scale="0.9"] h1, [data-text-scale="0.9"] h2, [data-text-scale="0.9"] h3,
+[data-text-scale="0.9"] p, [data-text-scale="0.9"] a, [data-text-scale="0.9"] span, [data-text-scale="0.9"] li {
+  font-size: clamp(0.8rem, calc(1em * 0.9), 4rem);
+}
+[data-text-scale="1"] {
+  font-size: 1rem;
+}
+[data-text-scale="1.25"] h1, [data-text-scale="1.25"] h2, [data-text-scale="1.25"] h3,
+[data-text-scale="1.25"] p, [data-text-scale="1.25"] a, [data-text-scale="1.25"] span, [data-text-scale="1.25"] li {
+  font-size: clamp(0.875rem, calc(1em * 1.25), 5rem);
+}
+[data-text-scale="1.5"] h1, [data-text-scale="1.5"] h2, [data-text-scale="1.5"] h3,
+[data-text-scale="1.5"] p, [data-text-scale="1.5"] a, [data-text-scale="1.5"] span, [data-text-scale="1.5"] li {
+  font-size: clamp(0.95rem, calc(1em * 1.5), 6rem);
+}
+
+
+@media (min-width: 768px) {
+  .pycms-slide-marquee {
+    --pycms-slide-range: clamp(12px, 3vw, 48px);
+    max-width: 100%;
+    animation: pycmsMarqueeX 9s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes pycmsMarqueeX {
+    0%, 100% { transform: translateX(calc(var(--pycms-slide-range) * 0.65)); }
+    50% { transform: translateX(calc(var(--pycms-slide-range) * -0.65)); }
+  }
+}
+@media (max-width: 767.98px) {
+  .pycms-slide-marquee {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+}
+</style>
 
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.14.8/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lato:wght@300;400;700;900&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;600;700&family=Merriweather:wght@300;400;700&family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;600;700&family=Roboto:wght@300;400;500;700&family=Source+Sans+3:wght@400;600;700&family=Ubuntu:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/fonts/custom.css">
 </head>
 <body class="editor-page" x-data="pageBuilder()">
 
@@ -218,11 +570,26 @@
 
     <div class="builder-topbar-controls">
         <select x-model="accent" aria-label="Accent color" class="admin-select-compact">
-            <option value="blue">{{ _('builder_accent_blue') }}</option>
-            <option value="indigo">{{ _('builder_accent_indigo') }}</option>
-            <option value="emerald">{{ _('builder_accent_emerald') }}</option>
-            <option value="rose">{{ _('builder_accent_rose') }}</option>
-            <option value="amber">{{ _('builder_accent_amber') }}</option>
+            <option value="blue">Acento: Azul</option>
+            <option value="indigo">Acento: Índigo</option>
+            <option value="emerald">Acento: Esmeralda</option>
+            <option value="rose">Acento: Rosa</option>
+            <option value="amber">Acento: Ámbar</option>
+            <option value="cyan">Acento: Cian</option>
+            <option value="sky">Acento: Celeste</option>
+            <option value="teal">Acento: Verde azulado</option>
+            <option value="violet">Acento: Violeta</option>
+            <option value="purple">Acento: Morado</option>
+            <option value="fuchsia">Acento: Fucsia</option>
+            <option value="pink">Acento: Rosado</option>
+            <option value="red">Acento: Rojo</option>
+            <option value="orange">Acento: Naranja</option>
+            <option value="lime">Acento: Lima</option>
+            <option value="slate">Acento: Grafito</option>
+            <option value="neon_cyan">Acento: Neón Cian ⚡</option>
+            <option value="neon_pink">Acento: Neón Rosa ⚡</option>
+            <option value="neon_lime">Acento: Neón Lima ⚡</option>
+            <option value="neon_purple">Acento: Neón Morado ⚡</option>
         </select>
 
         <div class="builder-viewport-toggle">
@@ -271,23 +638,80 @@
         </div>
 
         <div class="builder-field-stack">
-            <h3 class="builder-section-label">{{ _('builder_add_block') }}</h3>
-            <div class="builder-block-grid">
-                <button type="button" @click="addSection('navbar')" class="builder-block-btn">{{ _('builder_block_navbar') }}</button>
-                <button type="button" @click="addSection('hero')" class="builder-block-btn">{{ _('builder_block_hero') }}</button>
-                <button type="button" @click="addSection('cta')" class="builder-block-btn">{{ _('builder_block_cta') }}</button>
-                <button type="button" @click="addSection('features')" class="builder-block-btn">{{ _('builder_block_features') }}</button>
-                <button type="button" @click="addSection('video')" class="builder-block-btn">{{ _('builder_block_video') }}</button>
-                <button type="button" @click="addSection('map')" class="builder-block-btn">{{ _('builder_block_map') }}</button>
-                <button type="button" @click="addSection('faq')" class="builder-block-btn">{{ _('builder_block_faq') }}</button>
-                <button type="button" @click="addSection('testimonials')" class="builder-block-btn">{{ _('builder_block_testimonials') }}</button>
-                <button type="button" @click="addSection('carousel')" class="builder-block-btn">🎠 Carrusel</button>
-                <button type="button" @click="addSection('table')" class="builder-block-btn">📊 Tabla</button>
-                <button type="button" @click="addSection('split_media')" class="builder-block-btn">🧩 Texto + Medio</button>
-                <button type="button" @click="addSection('gallery')" class="builder-block-btn">🖼️ {{ _('builder_sec_gallery') }}</button>
-                <button type="button" @click="addSection('contact')" class="builder-block-btn">{{ _('builder_block_contact') }}</button>
-                <button type="button" @click="addSection('footer')" class="builder-block-btn">{{ _('builder_block_footer') }}</button>
-            </div>
+            <button type="button"
+                @click="addBlockOpen = !addBlockOpen"
+                :aria-expanded="addBlockOpen"
+                class="builder-add-block-toggle"
+                title="Mostrar u ocultar bloques">
+          <h3 class="builder-section-label">{{ _('builder_add_block') }}</h3>
+          <span class="builder-add-block-arrow" :class="{ 'is-collapsed': !addBlockOpen }">▾</span>
+        </button>
+        <div x-show="addBlockOpen" x-collapse class="builder-block-grid">
+          <button type="button" @click="addSection('navbar')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="7" y1="6.5" x2="10" y2="6.5"/></svg>
+            <span>Navbar</span>
+          </button>
+          <button type="button" @click="addSection('hero')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M10 14h4"/></svg>
+            <span>Hero Banner</span>
+          </button>
+          <button type="button" @click="addSection('cta')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M9 12h6m-2-2 2 2-2 2"/></svg>
+            <span>Banner CTA</span>
+          </button>
+          <button type="button" @click="addSection('features')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Tarjetas</span>
+          </button>
+          <button type="button" @click="addSection('video')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            <span>Video</span>
+          </button>
+          <button type="button" @click="addSection('map')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+            <span>Mapa</span>
+          </button>
+          <button type="button" @click="addSection('faq')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.7-2.3 2.2-2.3 3.7"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></svg>
+            <span>FAQ Acordeón</span>
+          </button>
+          <button type="button" @click="addSection('testimonials')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><polygon points="12 3 14.8 8.7 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.7 12 3"/></svg>
+            <span>Testimonios</span>
+          </button>
+          <button type="button" @click="addSection('carousel')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="14" rx="2"/><path d="M2 8v8M22 8v8"/></svg>
+            <span>Carrusel</span>
+          </button>
+          <button type="button" @click="addSection('table')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
+            <span>Tabla</span>
+          </button>
+          <button type="button" @click="addSection('split_media')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="8" height="14" rx="1.5"/><line x1="14" y1="8" x2="21" y2="8"/><line x1="14" y1="12" x2="21" y2="12"/><line x1="14" y1="16" x2="18" y2="16"/></svg>
+            <span>Texto + Medio</span>
+          </button>
+          <button type="button" @click="addSection('gallery')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5-4 4-2-2-7 7"/></svg>
+            <span>{{ _('builder_sec_gallery') }}</span>
+          </button>
+          <button type="button" @click="addSection('contact')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            <span>Contacto</span>
+          </button>
+          <button type="button" @click="addSection('paragraph')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="10" x2="20" y2="10"/><line x1="4" y1="14" x2="16" y2="14"/><line x1="4" y1="18" x2="13" y2="18"/></svg>
+            <span>Párrafo</span>
+          </button>
+          <button type="button" @click="addSection('spacer')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M8 9l4-4 4 4M8 15l4 4 4-4"/><line x1="4" y1="5" x2="20" y2="5"/><line x1="4" y1="19" x2="20" y2="19"/></svg>
+            <span>Espacio auto</span>
+          </button>
+          <button type="button" @click="addSection('footer')" class="builder-block-btn">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="7" y1="17.5" x2="13" y2="17.5"/></svg>
+            <span>Footer</span>
+          </button>
+        </div>
         </div>
 
         <div class="builder-field-stack">
@@ -298,7 +722,7 @@
             <div class="builder-tabs-stack">
                 <template x-for="(sec, idx) in sections" :key="sec.id">
                     <div class="builder-tab-card"
-                         draggable="true"
+                         :draggable="canDragSectionIdx === idx"
                          @dragstart="onSectionDragStart(idx, $event)"
                          @dragover.prevent="onSectionDragOver(idx)"
                          @dragleave="onSectionDragLeave(idx)"
@@ -309,8 +733,38 @@
                              'is-dragging': draggedIdx === idx,
                              'is-drag-over': dragOverIdx === idx && draggedIdx !== idx
                          }">
-                        <div class="builder-active-header">
-                            <span class="builder-drag-handle" title="Arrastrar para reordenar" aria-label="Drag to reorder">⋮⋮</span>
+                        <div :id="'seccion-cabecera-' + sec.type + '-' + (idx + 1)" class="builder-active-header">
+                            <span class="builder-drag-handle"
+                            title="Arrastrar para reordenar"
+                            aria-label="Drag to reorder"
+                            @pointerdown="canDragSectionIdx = idx"
+                            @pointerup="canDragSectionIdx = null"
+                            @pointerleave="if (draggedIdx !== idx) canDragSectionIdx = null">⋮⋮</span>
+              <div x-show="activeSectionId === sec.id" class="builder-header-tabs" @click.stop role="tablist" aria-label="Pestañas de sección">
+                <button type="button"
+                        x-show="sec.type !== 'spacer'"
+                        @click="selectSectionTab(sec.id, 'fields')"
+                        :class="{ 'is-active': getSectionTab(sec.id) === 'fields' }"
+                        class="builder-header-tab-btn"
+                        title="Campos de la sección">Campos</button>
+                <button type="button"
+                        x-show="sec.type !== 'spacer'"
+                        @click="selectSectionTab(sec.id, 'typography')"
+                        :class="{ 'is-active': getSectionTab(sec.id) === 'typography' }"
+                        class="builder-header-tab-btn"
+                        title="Texto y tipografía">Texto</button>
+                <button type="button"
+                        x-show="sec.type === 'spacer'"
+                        @click="selectSectionTab(sec.id, 'fields')"
+                        :class="{ 'is-active': getSectionTab(sec.id) === 'fields' }"
+                        class="builder-header-tab-btn"
+                        title="Espacio automático">Relleno</button>
+                <button type="button"
+                        @click="selectSectionTab(sec.id, 'background')"
+                        :class="{ 'is-active': getSectionTab(sec.id) === 'background' }"
+                        class="builder-header-tab-btn"
+                        title="Fondo de sección">Fondo</button>
+              </div>
                             <button type="button"
                                     @click="toggleSectionTab(sec.id)"
                                     class="builder-tab-trigger"
@@ -330,6 +784,8 @@
                         </div>
 
                         <div x-show="activeSectionId === sec.id" x-collapse class="builder-tab-body">
+            <!-- Pestaña: Campos -->
+            <div x-show="getSectionTab(sec.id) === 'fields'" x-collapse class="builder-field-stack">
                             <template x-if="sec.type === 'navbar'">
                                 <div class="builder-field-stack">
                                     <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="builder-input-sm">
@@ -341,12 +797,12 @@
                                 </div>
                             </template>
 
-                            <template x-if="!['navbar', 'footer', 'split_media', 'split_text', 'split_video'].includes(sec.type)">
-                                <div class="builder-field-stack">
-                                    <input type="text" x-model="sec.data.heading" placeholder="{{ _('builder_ph_heading') }}" class="builder-input-sm">
-                                    <textarea x-model="sec.data.subheading" rows="2" placeholder="{{ _('builder_ph_subheading') }}" class="builder-input-sm"></textarea>
-                                </div>
-                            </template>
+                            <template x-if="!['navbar', 'footer', 'split_media', 'split_text', 'split_video', 'paragraph', 'spacer'].includes(sec.type)">
+              <div :id="'seccion-titulo-subtitulo-' + sec.type + '-' + (idx + 1)" class="builder-field-stack">
+                <input type="text" x-model="sec.data.heading" placeholder="{{ _('builder_ph_heading') }}" class="builder-input-sm">
+                <textarea x-model="sec.data.subheading" rows="2" placeholder="{{ _('builder_ph_subheading') }}" class="builder-input-sm"></textarea>
+              </div>
+            </template>
 
                             <template x-if="sec.type === 'hero' || sec.type === 'cta'">
                                 <div class="builder-field-stack">
@@ -421,6 +877,35 @@
                                 </div>
                             </template>
 
+                            <template x-if="sec.type === 'paragraph'">
+                                <div class="builder-field-stack">
+                                    <input type="text" x-model="sec.data.heading" placeholder="Título de sección (opcional)" class="builder-input-sm">
+                                    <input type="text" x-model="sec.data.subheading" placeholder="Subtítulo o antetítulo (opcional)" class="builder-input-sm">
+                                    <textarea x-model="sec.data.body" rows="8" placeholder="Escribe texto aquí, usa '- ' para viñetas o envuelve código con <code>...</code> (o [code]...[/code]) para conservar indentación y comillas sin ejecutar HTML..." class="builder-input-sm"></textarea>
+                                    <div class="builder-grid-2">
+                                        <input type="text" x-model="sec.data.btnText" placeholder="Texto botón (opcional)" class="builder-input-sm">
+                                        <input type="text" x-model="sec.data.btnUrl" placeholder="URL botón (opcional)" class="builder-input-sm">
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template x-if="sec.type === 'spacer'">
+                                <div class="builder-field-stack" x-init="if (!sec.data.desktopHeight) sec.data.desktopHeight = 'auto'">
+                                    <label class="builder-field-label">Relleno vertical en escritorio</label>
+                                    <select x-model="sec.data.desktopHeight" aria-label="Altura en escritorio" class="builder-theme-select w-full">
+                                        <option value="auto">Automático (rellenar pantalla)</option>
+                                        <option value="20vh">Relleno ligero (20vh)</option>
+                                        <option value="35vh">Relleno suave (35vh)</option>
+                                        <option value="50vh">Relleno medio (50vh)</option>
+                                        <option value="65vh">Relleno amplio (65vh)</option>
+                                        <option value="80vh">Relleno alto (80vh)</option>
+                                    </select>
+                                    <p class="text-[11px] text-slate-400">
+                                        En «Automático» calcula el espacio restante para ajustar la página al alto del monitor; en móvil se oculta automáticamente.
+                                    </p>
+                                </div>
+                            </template>
+
                             <template x-if="sec.type === 'footer'">
                                 <div class="builder-field-stack">
                                     <input type="text" x-model="sec.data.brand" placeholder="{{ _('builder_ph_brand') }}" class="builder-input-sm">
@@ -491,8 +976,11 @@
                             </template>
 
                             <template x-if="sec.type === 'contact'">
-                                <input type="text" x-model="sec.data.actionUrl" placeholder="{{ _('builder_ph_contact_action') }}" class="builder-input-sm">
-                            </template>
+              <div class="builder-field-stack">
+                <input type="text" x-model="sec.data.actionUrl" placeholder="{{ _('builder_ph_contact_action') }}" class="builder-input-sm">
+                <textarea x-model="sec.data.thankYouMessage" rows="2" placeholder="Muchas gracias por sus comentarios, de ser necesario me pondré en contacto con usted" class="builder-input-sm"></textarea>
+              </div>
+            </template>
 
                             <template x-if="['features', 'testimonials', 'faq'].includes(sec.type)">
                                 <div class="builder-items-box">
@@ -518,88 +1006,168 @@
                                 </div>
                             </template>
 
-                            <!-- Tipografía y color de texto de la sección -->
-                            <div class="builder-field-stack" style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 8px;">
-                                <span class="builder-gallery-title">Texto y tipografía</span>
+                            
+            </div>
 
-                                <select x-model="sec.data.fontFamily" aria-label="Tipo de fuente" class="builder-theme-select">
-                                    <option value="">Fuente por defecto (Sistema Sans)</option>
-                                    <option value="inter">Inter / Sans Moderna</option>
-                                    <option value="serif">Editorial / Serif</option>
-                                    <option value="mono">Monospace / Técnica</option>
-                                </select>
+            <!-- Panel exclusivo: Texto y tipografía -->
+            <div x-show="sec.type !== 'spacer' && getSectionTab(sec.id) === 'typography'" class="builder-field-stack" style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 10px;">
+              <div>
+                <label class="builder-field-label">Familia tipográfica (20 fuentes libres + propias)</label>
+                <select x-model="sec.data.fontFamily" aria-label="Tipo de fuente" class="builder-theme-select w-full">
+                  <option value="">Por defecto (Sistema Sans)</option>
+                  <optgroup label="Tipografías personalizadas (Subidas)" x-show="customFonts.length > 0">
+                    <template x-for="cf in customFonts" :key="cf.filename">
+                      <option :value="'custom:' + cf.family" x-text="cf.family"></option>
+                    </template>
+                  </optgroup>
+                  <optgroup label="Sans-Serif Modernas (Licencia Libre)">
+                    <option value="Inter">Inter</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Open Sans">Open Sans</option>
+                    <option value="Lato">Lato</option>
+                    <option value="Montserrat">Montserrat</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Source Sans 3">Source Sans 3</option>
+                    <option value="Raleway">Raleway</option>
+                    <option value="Nunito">Nunito</option>
+                    <option value="Ubuntu">Ubuntu</option>
+                    <option value="DM Sans">DM Sans</option>
+                    <option value="Plus Jakarta Sans">Plus Jakarta Sans</option>
+                  </optgroup>
+                  <optgroup label="Editorial / Serif (Licencia Libre)">
+                    <option value="Playfair Display">Playfair Display</option>
+                    <option value="Merriweather">Merriweather</option>
+                    <option value="Lora">Lora</option>
+                    <option value="PT Serif">PT Serif</option>
+                    <option value="Libre Baskerville">Libre Baskerville</option>
+                  </optgroup>
+                  <optgroup label="Display / Títulos y Técnica">
+                    <option value="Oswald">Oswald</option>
+                    <option value="Bebas Neue">Bebas Neue</option>
+                    <option value="JetBrains Mono">JetBrains Mono (Monospace)</option>
+                  </optgroup>
+                </select>
+              </div>
 
-                                <div class="builder-color-row">
-                                    <input type="color"
-                                           :value="/^#[0-9a-fA-F]{6}$/.test((sec.data.textColor || '').trim()) ? sec.data.textColor.trim() : '#ffffff'"
-                                           @input="sec.data.textColor = $event.target.value"
-                                           aria-label="Color del texto de la sección"
-                                           class="builder-color-input">
-                                    <input type="text"
-                                           x-model="sec.data.textColor"
-                                           placeholder="Color texto (ej. #ffffff o #0f172a)"
-                                           class="builder-input-sm">
-                                    <button type="button"
-                                            x-show="sec.data.textColor"
-                                            @click="sec.data.textColor = ''"
-                                            class="builder-clear-btn"
-                                            title="Quitar color de texto">Limpiar</button>
-                                </div>
-                            </div>
+              <div class="builder-field-stack">
+                <label class="builder-upload-font-btn" title="Subir tipografía (.woff2, .woff, .ttf, .otf)">
+                  <span class="builder-upload-font-plus">+</span>
+                  <span x-show="!uploadingFont">Subir fuente (.woff2, .woff, .ttf, .otf)</span>
+                  <span x-show="uploadingFont">Subiendo tipografía...</span>
+                  <input type="file" accept=".woff2,.woff,.ttf,.otf" @change="uploadCustomFont($event, sec)" class="sr-only-input">
+                </label>
+              </div>
 
-                            <!-- Fondo de sección: color, imagen, GIF o WebP -->
-                            <div class="builder-field-stack" style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 8px;">
-                                <span class="builder-gallery-title">Fondo de sección (Color / Imagen / GIF / WebP)</span>
+              <div>
+                <label class="builder-field-label">Escala de tamaño de texto</label>
+                <select x-model="sec.data.fontSize" aria-label="Tamaño de fuente" class="builder-theme-select w-full">
+                  <option value="0.5">50% (Mínimo)</option>
+                  <option value="0.75">75% (Reducido)</option>
+                  <option value="0.9">90% (Compacto)</option>
+                  <option value="1">100% (Normal por defecto)</option>
+                  <option value="1.25">125% (Ampliado)</option>
+                  <option value="1.5">150% (Máximo)</option>
+                </select>
+              </div>
 
-                                <div class="builder-color-row">
-                                    <input type="color"
-                                           :value="/^#[0-9a-fA-F]{6}$/.test((sec.data.bgColor || '').trim()) ? sec.data.bgColor.trim() : '#0f172a'"
-                                           @input="sec.data.bgColor = $event.target.value"
-                                           aria-label="Color de fondo de la sección"
-                                           class="builder-color-input">
-                                    <input type="text"
-                                           x-model="sec.data.bgColor"
-                                           placeholder="Color de fondo (ej. #f8fafc o vacío)"
-                                           class="builder-input-sm">
-                                    <button type="button"
-                                            x-show="sec.data.bgColor"
-                                            @click="sec.data.bgColor = ''"
-                                            class="builder-clear-btn"
-                                            title="Quitar color personalizado">Limpiar</button>
-                                </div>
+              <div>
+                
+        <div>
+          <label class="builder-field-label">Deslizamiento horizontal (Header, subtítulo y texto)</label>
+          <select x-model="sec.data.hSlideMode"
+                  x-init="if (!sec.data.hSlideMode) sec.data.hSlideMode = 'none'"
+                  aria-label="Deslizamiento horizontal"
+                  class="builder-theme-select w-full">
+            <option value="none">Normal (sin deslizamiento horizontal)</option>
+            <option value="slide_left">Deslizar hacia la izquierda</option>
+            <option value="slide_right">Deslizar hacia la derecha</option>
+            <option value="marquee">Movimiento horizontal continuo</option>
+          </select>
+        </div>
 
-                                <div class="builder-picker-row">
-                                    <input type="text"
-                                           x-model="sec.data.sectionBgUrl"
-                                           placeholder="URL imagen, GIF o WebP animado de fondo"
-                                           class="builder-input-sm">
-                                    <button type="button"
-                                            @click="openMediaPicker('image', url => sec.data.sectionBgUrl = url)"
-                                            class="builder-picker-btn-img"
-                                            title="Elegir imagen, GIF o WebP de fondo"
-                                            aria-label="Elegir fondo">🗂️</button>
-                                </div>
+        <label class="builder-field-label">Color de texto</label>
+                <div class="builder-color-row">
+                  <input type="color"
+                         :value="/^#[0-9a-fA-F]{6}$/.test((sec.data.textColor || '').trim()) ? sec.data.textColor.trim() : '#ffffff'"
+                         @input="sec.data.textColor = $event.target.value"
+                         aria-label="Color del texto de la sección"
+                         class="builder-color-input">
+                  <input type="text"
+                         x-model="sec.data.textColor"
+                         placeholder="Color texto (ej. #ffffff o #0f172a)"
+                         class="builder-input-sm">
+                  <button type="button"
+                          x-show="sec.data.textColor"
+                          @click="sec.data.textColor = ''"
+                          class="builder-clear-btn"
+                          title="Quitar color de texto">Limpiar</button>
+                </div>
+              </div>
+            </div>
 
-                                <div class="builder-zoom-row" x-show="sec.data.sectionBgUrl">
-                                    <label>Opacidad fondo</label>
-                                    <input type="range" min="5" max="100" step="5"
-                                           :value="sec.data.sectionBgOpacity ?? 25"
-                                           @input="sec.data.sectionBgOpacity = Number($event.target.value)">
-                                    <span class="builder-zoom-val" x-text="(sec.data.sectionBgOpacity ?? 25) + '%'"></span>
-                                </div>
-                            </div>
+            <!-- Panel exclusivo: Fondo de sección -->
+            <div x-show="getSectionTab(sec.id) === 'background'" class="builder-field-stack" style="border-top: 1px solid rgba(148, 163, 184, 0.2); padding-top: 8px;">
+              <span class="builder-gallery-title">Fondo de sección (Color / Imagen / GIF / WebP)</span>
+              <div class="builder-color-row">
+                <input type="color"
+                       :value="/^#[0-9a-fA-F]{6}$/.test((sec.data.bgColor || '').trim()) ? sec.data.bgColor.trim() : '#0f172a'"
+                       @input="sec.data.bgColor = $event.target.value"
+                       aria-label="Color de fondo de la sección"
+                       class="builder-color-input">
+                <input type="text"
+                       x-model="sec.data.bgColor"
+                       placeholder="Color de fondo (ej. #f8fafc o vacío)"
+                       class="builder-input-sm">
+                <button type="button"
+                        x-show="sec.data.bgColor"
+                        @click="sec.data.bgColor = ''"
+                        class="builder-clear-btn"
+                        title="Quitar color personalizado">Limpiar</button>
+              </div>
 
-                            <div class="builder-theme-row">
-                                <select x-model="sec.data.theme" aria-label="Section theme" class="builder-theme-select">
-                                    <option value="dark">{{ _('builder_theme_dark') }}</option>
-                                    <option value="light">{{ _('builder_theme_light') }}</option>
-                                    <option value="gradient">{{ _('builder_theme_gradient') }}</option>
-                                </select>
-                                <label class="builder-anim-label">
-                                    <input type="checkbox" x-model="sec.data.animate">
-                                    {{ _('builder_animate') }}
-                                </label>
-                            </div>
+              <div class="builder-picker-row">
+                <input type="text"
+                       x-model="sec.data.sectionBgUrl"
+                       placeholder="URL imagen, GIF o WebP animado de fondo"
+                       class="builder-input-sm">
+                <button type="button"
+                        @click="openMediaPicker('image', url => sec.data.sectionBgUrl = url)"
+                        class="builder-picker-btn-img"
+                        title="Elegir imagen, GIF o WebP de fondo"
+                        aria-label="Elegir fondo">🗂️</button>
+              </div>
+
+              <div class="builder-zoom-row" x-show="sec.data.sectionBgUrl">
+                <label>Opacidad fondo</label>
+                <input type="range" min="5" max="100" step="5"
+                       :value="sec.data.sectionBgOpacity ?? 25"
+                       @input="sec.data.sectionBgOpacity = Number($event.target.value)">
+                <span class="builder-zoom-val" x-text="(sec.data.sectionBgOpacity ?? 25) + '%'"></span>
+              </div>
+
+              <div class="builder-field-stack" style="border-top: 1px solid rgba(148, 163, 184, 0.16); padding-top: 8px;">
+                <label class="builder-field-label">Estilo de fondo</label>
+                <select x-model="sec.data.theme" aria-label="Section theme" class="builder-theme-select w-full">
+                  <option value="light">Fondo Claro</option>
+                  <option value="dark">Fondo Oscuro</option>
+                  <option value="gradient">Degradado</option>
+                </select>
+              </div>
+
+              <div class="builder-anim-submenu" style="border-top: 1px solid rgba(148, 163, 184, 0.16); padding-top: 8px;">
+                <label class="builder-field-label">Animaciones</label>
+                <select x-model="sec.data.textAnim"
+                        x-init="if (!sec.data.textAnim) sec.data.textAnim = (sec.data.animate === false ? 'none' : 'up')"
+                        aria-label="Animación de texto"
+                        class="builder-theme-select w-full">
+                  <option value="none">Ninguna</option>
+                  <option value="left">Izquierda</option>
+                  <option value="right">Derecha</option>
+                  <option value="up">Arriba</option>
+                  <option value="down">Abajo</option>
+                </select>
+              </div>
+            </div>
                         </div>
                     </div>
                 </template>
@@ -770,26 +1338,87 @@ const ACCENTS = {
     indigo: { btn: "bg-indigo-600 hover:bg-indigo-500 text-white", grad: "from-indigo-700 via-purple-800 to-slate-950" },
     emerald: { btn: "bg-emerald-600 hover:bg-emerald-500 text-white", grad: "from-emerald-700 via-teal-800 to-slate-950" },
     rose: { btn: "bg-rose-600 hover:bg-rose-500 text-white", grad: "from-rose-700 via-pink-800 to-slate-950" },
-    amber: { btn: "bg-amber-500 hover:bg-amber-400 text-slate-950", grad: "from-amber-600 via-orange-700 to-slate-950" }
+    amber: { btn: "bg-amber-500 hover:bg-amber-400 text-slate-950", grad: "from-amber-600 via-orange-700 to-slate-950" },
+    cyan: { btn: "bg-cyan-600 hover:bg-cyan-500 text-slate-950", grad: "from-cyan-700 via-sky-800 to-slate-950" },
+    sky: { btn: "bg-sky-600 hover:bg-sky-500 text-slate-950", grad: "from-sky-700 via-blue-800 to-slate-950" },
+    teal: { btn: "bg-teal-600 hover:bg-teal-500 text-white", grad: "from-teal-700 via-emerald-800 to-slate-950" },
+    violet: { btn: "bg-violet-600 hover:bg-violet-500 text-white", grad: "from-violet-700 via-fuchsia-800 to-slate-950" },
+    purple: { btn: "bg-purple-600 hover:bg-purple-500 text-white", grad: "from-purple-700 via-violet-800 to-slate-950" },
+    fuchsia: { btn: "bg-fuchsia-600 hover:bg-fuchsia-500 text-white", grad: "from-fuchsia-700 via-pink-800 to-slate-950" },
+    pink: { btn: "bg-pink-600 hover:bg-pink-500 text-white", grad: "from-pink-700 via-rose-800 to-slate-950" },
+    red: { btn: "bg-red-600 hover:bg-red-500 text-white", grad: "from-red-700 via-rose-800 to-slate-950" },
+    orange: { btn: "bg-orange-600 hover:bg-orange-500 text-slate-950", grad: "from-orange-600 via-amber-700 to-slate-950" },
+    lime: { btn: "bg-lime-500 hover:bg-lime-400 text-slate-950", grad: "from-lime-600 via-emerald-700 to-slate-950" },
+    slate: { btn: "bg-slate-700 hover:bg-slate-600 text-white", grad: "from-slate-800 via-zinc-900 to-slate-950" },
+    neon_cyan: { btn: "bg-[#00f5d4] hover:bg-[#38fff0] text-slate-950 shadow-[0_0_20px_rgba(0,245,212,0.55)]", grad: "from-[#00bbf9] via-[#00f5d4] to-slate-950" },
+    neon_pink: { btn: "bg-[#ff2a85] hover:bg-[#ff5ca1] text-white shadow-[0_0_20px_rgba(255,42,133,0.55)]", grad: "from-[#ff2a85] via-[#a855f7] to-slate-950" },
+    neon_lime: { btn: "bg-[#b8ff2c] hover:bg-[#ccff66] text-slate-950 shadow-[0_0_20px_rgba(184,255,44,0.55)]", grad: "from-[#84cc16] via-[#b8ff2c] to-slate-950" },
+    neon_purple: { btn: "bg-[#b537f2] hover:bg-[#c864fa] text-white shadow-[0_0_20px_rgba(181,55,242,0.55)]", grad: "from-[#7c3aed] via-[#b537f2] to-slate-950" }
 };
 
 const FONT_STACKS = {
-    "": "",
-    inter: "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    serif: "Georgia, Cambria, 'Times New Roman', Times, serif",
-    mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace"
-};
+      "": "",
+      inter: "'Inter', system-ui, sans-serif",
+      serif: "'Merriweather', Georgia, serif",
+      mono: "'JetBrains Mono', ui-monospace, monospace",
+      "Inter": "'Inter', sans-serif",
+      "Roboto": "'Roboto', sans-serif",
+      "Open Sans": "'Open Sans', sans-serif",
+      "Lato": "'Lato', sans-serif",
+      "Montserrat": "'Montserrat', sans-serif",
+      "Poppins": "'Poppins', sans-serif",
+      "Source Sans 3": "'Source Sans 3', sans-serif",
+      "Raleway": "'Raleway', sans-serif",
+      "Nunito": "'Nunito', sans-serif",
+      "Ubuntu": "'Ubuntu', sans-serif",
+      "DM Sans": "'DM Sans', sans-serif",
+      "Plus Jakarta Sans": "'Plus Jakarta Sans', sans-serif",
+      "Playfair Display": "'Playfair Display', serif",
+      "Merriweather": "'Merriweather', serif",
+      "Lora": "'Lora', serif",
+      "PT Serif": "'PT Serif', serif",
+      "Libre Baskerville": "'Libre Baskerville', serif",
+      "Oswald": "'Oswald', sans-serif",
+      "Bebas Neue": "'Bebas Neue', sans-serif",
+      "JetBrains Mono": "'JetBrains Mono', monospace"
+    };
 
 function pageBuilder() {
     const meta = JSON.parse(document.getElementById("initial-post-meta").textContent || "{}");
     const saved = JSON.parse(document.getElementById("initial-builder-data").textContent || "{}");
     const i18n = JSON.parse(document.getElementById("builder-i18n").textContent || "{}");
 
+    const defaultStyle = {
+        textColor: "",
+        fontFamily: "",
+        fontSize: "1",
+        hSlideMode: "none",
+        textAnim: "up",
+        bgColor: "",
+        sectionBgUrl: "",
+        sectionBgOpacity: 25
+    };
+
     const initialSections = Array.isArray(saved.sections) && saved.sections.length > 0 ? saved.sections : [
+        {
+            id: crypto.randomUUID(),
+            type: "navbar",
+            data: {
+                ...defaultStyle,
+                brand: "PyCMS",
+                btnText: "Login",
+                btnUrl: "/login",
+                linksCsv: "Home:/, Features:#features, Contact:#contacto",
+                theme: "dark",
+                textAnim: "none",
+                animate: false
+            }
+        },
         {
             id: crypto.randomUUID(),
             type: "hero",
             data: {
+                ...defaultStyle,
                 heading: "PyCMS",
                 subheading: "FastAPI + Tailwind CSS + Alpine.js",
                 btnText: "Start",
@@ -797,12 +1426,39 @@ function pageBuilder() {
                 mediaUrl: "",
                 loopVideoBg: true,
                 theme: "gradient",
-                animate: true,
-                textColor: "",
-                fontFamily: "",
-                bgColor: "",
-                sectionBgUrl: "",
-                sectionBgOpacity: 25
+                animate: true
+            }
+        },
+        {
+            id: crypto.randomUUID(),
+            type: "spacer",
+            data: {
+                ...defaultStyle,
+                desktopHeight: "auto",
+                theme: "light",
+                textAnim: "none",
+                animate: false
+            }
+        },
+        {
+            id: crypto.randomUUID(),
+            type: "footer",
+            data: {
+                ...defaultStyle,
+                brand: "PyCMS",
+                logoUrl: "",
+                address: "",
+                privacyLabel: "Aviso de privacidad",
+                privacyUrl: "/terms-privacy",
+                quickLinksCsv: "Nosotros:/about-us, Contacto:/contact, Servicios:/services",
+                contactTitle: "Contáctanos",
+                contactInfo: "",
+                mediaUrl: "",
+                loopVideoBg: true,
+                copyright: "© 2026 PyCMS.",
+                theme: "dark",
+                textAnim: "none",
+                animate: false
             }
         }
     ];
@@ -812,17 +1468,39 @@ function pageBuilder() {
         slug: meta.slug || "",
         accent: saved.accent || "blue",
         viewport: "desktop",
+      addBlockOpen: true,
+        customFonts: [],
+        uploadingFont: false,
         sections: initialSections,
         activeSectionId: initialSections[0]?.id || null,
         draggedIdx: null,
         dragOverIdx: null,
+      canDragSectionIdx: null,
 
-        toggleSectionTab(id) {
+        sectionTabs: {},
+
+    getSectionTab(sectionId) {
+      return this.sectionTabs[sectionId] || "fields";
+    },
+
+    selectSectionTab(sectionId, tabName) {
+      this.activeSectionId = sectionId;
+      this.sectionTabs = {
+        ...this.sectionTabs,
+        [sectionId]: tabName
+      };
+    },
+
+    toggleSectionTab(id) {
             this.activeSectionId = this.activeSectionId === id ? null : id;
         },
 
         onSectionDragStart(index, event) {
-            this.draggedIdx = index;
+      if (this.canDragSectionIdx !== index) {
+        if (event && event.preventDefault) event.preventDefault();
+        return;
+      }
+      this.draggedIdx = index;
             this.dragOverIdx = index;
             if (event?.dataTransfer) {
                 event.dataTransfer.effectAllowed = "move";
@@ -852,9 +1530,10 @@ function pageBuilder() {
         },
 
         onSectionDragEnd() {
-            this.draggedIdx = null;
-            this.dragOverIdx = null;
-        },
+      this.draggedIdx = null;
+      this.dragOverIdx = null;
+      this.canDragSectionIdx = null;
+    },
 
         mediaModal: { open: false, items: [], filter: "all", uploading: false, onSelect: null },
 
@@ -967,6 +1646,7 @@ function pageBuilder() {
                     mediaSide: "right",
                     btnText: "",
                     btnUrl: "",
+                    hSlideMode: "none",
                     theme: "light",
                     animate: true
                 },
@@ -979,7 +1659,23 @@ function pageBuilder() {
                     { title: "Carlos M.", text: "“Super fast.”" },
                     { title: "Lucía R.", text: "“Clean and simple.”" }
                 ]},
-                contact: { ...baseStyle, heading: "Contact", subheading: "Send us a message.", actionUrl: "#", theme: "light", animate: true },
+                contact: { ...baseStyle, heading: "Contact", subheading: "Send us a message.", actionUrl: "/contact/submit", thankYouMessage: "Muchas gracias por sus comentarios, de ser necesario me pondré en contacto con usted", theme: "light", animate: true },
+                paragraph: {
+                    ...baseStyle,
+                    heading: "",
+                    subheading: "",
+                    body: "Escribe aquí un texto largo o detallado. Puedes dividir el contenido en varios párrafos o crear listas usando un guion al inicio de cada línea:\n\n- Punto clave número uno con detalle.\n- Punto clave número dos con contexto adicional.",
+                    btnText: "",
+                    btnUrl: "",
+                    theme: "light",
+                    animate: true
+                },
+                spacer: {
+                    ...baseStyle,
+                    desktopHeight: "auto",
+                    theme: "light",
+                    animate: false
+                },
                 footer: {
                     ...baseStyle,
                     brand: "PyCMS",
@@ -1036,35 +1732,117 @@ function pageBuilder() {
         },
 
         sectionStyle(d, extraStyle = "") {
-            const parts = [];
-            if (extraStyle) parts.push(extraStyle.replace(/;+$/, ""));
-            if (d && d.bgColor && d.bgColor.trim()) {
-                parts.push(`background-color:${esc(d.bgColor.trim())}`);
-            }
-            if (d && d.textColor && d.textColor.trim()) {
-                parts.push(`color:${esc(d.textColor.trim())}`);
-            }
-            const fontStack = FONT_STACKS[d?.fontFamily || ""] || "";
-            if (fontStack) {
-                parts.push(`font-family:${esc(fontStack)}`);
-            }
-            return parts.length ? `style="${parts.join(";")}"` : "";
-        },
+      const parts = [];
+      const attrs = [];
+      if (extraStyle) parts.push(extraStyle.replace(/;+$/, ""));
+      if (d && d.bgColor && d.bgColor.trim()) {
+        parts.push(`background-color:${esc(d.bgColor.trim())}`);
+      }
+      if (d && d.textColor && d.textColor.trim()) {
+        parts.push(`color:${esc(d.textColor.trim())}`);
+      }
+      const rawFont = (d && d.fontFamily) ? String(d.fontFamily) : "";
+      if (rawFont.startsWith("custom:")) {
+        const customName = rawFont.slice(7).replace(/["']/g, "").trim();
+        if (customName) {
+          parts.push(`font-family:'${esc(customName)}', sans-serif`);
+        }
+      } else {
+        const fontStack = FONT_STACKS[rawFont] || "";
+        if (fontStack) {
+          parts.push(`font-family:${esc(fontStack)}`);
+        }
+      }
+      const allowedScales = ["0.5", "0.75", "0.9", "1", "1.25", "1.5"];
+      const rawScale = (d && d.fontSize) ? String(d.fontSize).trim() : "1";
+      const scaleVal = allowedScales.includes(rawScale) ? rawScale : "1";
+      if (scaleVal !== "1") {
+        attrs.push(`data-text-scale="${esc(scaleVal)}"`);
+      }
+      if (parts.length) attrs.push(`style="${parts.join(";")}"`);
+      return attrs.join(" ");
+    },
 
         renderSectionBgLayer(d) {
-            const bgUrl = (d && d.sectionBgUrl ? d.sectionBgUrl : "").trim();
+            if (!d) return "";
+            const bgUrl = (d.sectionBgUrl || "").trim();
             if (!bgUrl) return "";
-            const opacityPct = Number(d.sectionBgOpacity ?? 25);
-            const opacityVal = Math.max(0.05, Math.min(1, opacityPct / 100));
-            return `<div class="absolute inset-0 pointer-events-none select-none z-0" style="background-image:url('${esc(bgUrl)}');background-size:cover;background-position:center;background-repeat:no-repeat;opacity:${opacityVal};"></div>`;
+            const rawOpacity = Number(d.sectionBgOpacity ?? 25);
+            const clamped = Number.isFinite(rawOpacity) ? Math.max(5, Math.min(100, rawOpacity)) : 25;
+            const opacityDecimal = (clamped / 100).toFixed(2);
+            return `<div class="absolute inset-0 pointer-events-none z-0" style="background-image:url('${esc(bgUrl)}');background-size:cover;background-position:center;opacity:${opacityDecimal};"></div>`;
         },
 
-        animAttrs(enabled) {
-            if (!enabled) return "";
-            return `x-data="{ shown: false }" x-intersect.once="shown = true" :class="shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'" class="transition-all duration-700 ease-out"`;
+        animAttrs(dOrEnabled) {
+            let dir = "none";
+            if (typeof dOrEnabled === "string") {
+                dir = dOrEnabled;
+            } else if (dOrEnabled && typeof dOrEnabled === "object") {
+                if (dOrEnabled.textAnim) {
+                    dir = dOrEnabled.textAnim;
+                } else if (dOrEnabled.animate) {
+                    dir = "up";
+                }
+            } else if (dOrEnabled === true) {
+                dir = "up";
+            }
+
+            if (!dir || dir === "none") return "";
+
+            const hiddenMap = {
+                left: "opacity-0 -translate-x-8",
+                right: "opacity-0 translate-x-8",
+                up: "opacity-0 translate-y-8",
+                down: "opacity-0 -translate-y-8"
+            };
+            const hiddenCls = hiddenMap[dir] || "opacity-0 translate-y-8";
+            return `x-data="{ shown: false }" x-intersect.once="shown = true" :class="shown ? 'opacity-100 translate-x-0 translate-y-0' : '${hiddenCls}'" class="transform transition-all duration-700 ease-out will-change-transform"`;
         },
 
-        renderHtml() {
+        async uploadCustomFont(event, sec) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            this.uploadingFont = true;
+            try {
+                const fd = new FormData();
+                fd.append("file", file);
+                const res = await fetch("/admin/fonts/upload", { method: "POST", body: fd });
+                if (res.ok) {
+                    const data = await res.json().catch(() => ({}));
+                    const rawName = data.family || file.name.replace(/\.[^.]+$/, "");
+                    const cleanName = String(rawName).trim();
+                    if (cleanName) {
+                        if (!Array.isArray(this.customFonts)) this.customFonts = [];
+                        if (!this.customFonts.some(f => f.family === cleanName)) {
+                            this.customFonts.push({ family: cleanName, filename: data.filename || file.name });
+                        }
+                        if (sec && sec.data) {
+                            sec.data.fontFamily = "custom:" + cleanName;
+                        }
+                    }
+                }
+            } finally {
+                this.uploadingFont = false;
+                if (event && event.target) event.target.value = "";
+            }
+        },
+
+    hSlideAttrs(d) {
+      const mode = (d && d.hSlideMode) ? String(d.hSlideMode) : "none";
+      if (mode === "marquee") {
+        if (this.viewport === "mobile") return "";
+        return `class="pycms-slide-marquee"`;
+      }
+      if (mode === "slide_left") {
+        return `x-data="{ sl: false }" x-intersect.once="sl = true" :class="sl ? 'translate-x-0 opacity-100' : 'translate-x-12 opacity-0'" class="transform transition-all duration-700 ease-out will-change-transform"`;
+      }
+      if (mode === "slide_right") {
+        return `x-data="{ sl: false }" x-intersect.once="sl = true" :class="sl ? 'translate-x-0 opacity-100' : '-translate-x-12 opacity-0'" class="transform transition-all duration-700 ease-out will-change-transform"`;
+      }
+      return "";
+    },
+
+    renderHtml() {
             const acc = ACCENTS[this.accent] || ACCENTS.blue;
 
             return this.sections.map(sec => {
@@ -1072,7 +1850,7 @@ function pageBuilder() {
                 const cls = this.themeClasses(d.theme, d);
                 const subCls = this.subTextClass(d.theme, d);
                 const cardCls = this.cardClass(d.theme, d);
-                const anim = this.animAttrs(d.animate);
+                const anim = this.animAttrs(d);
 
                 if (sec.type === "navbar") {
                     const links = (d.linksCsv || "").split(",").map(p => {
@@ -1390,29 +2168,247 @@ function pageBuilder() {
                 }
 
                 if (sec.type === "contact") {
-                    const inputCls = d.theme === "light" ? "bg-white border-slate-300 text-slate-900" : "bg-slate-900 border-slate-700 text-white";
-                    const secStyle = this.sectionStyle(d);
-                    return `
+ const inputCls = d.theme === "light" ? "bg-white border-slate-300 text-slate-900" : "bg-slate-900 border-slate-700 text-white";
+ const secStyle = this.sectionStyle(d);
+ const defaultThanks = "Muchas gracias por sus comentarios, de ser necesario me pondré en contacto con usted";
+ const rawThanks = (d.thankYouMessage && String(d.thankYouMessage).trim())
+ ? String(d.thankYouMessage).trim()
+ : defaultThanks;
+ const safeJsThanks = rawThanks.replace(/\\/g, "\\\\").replace(/'/g, "\'");
+ const actionEndpoint = (d.actionUrl && String(d.actionUrl).trim() && String(d.actionUrl).trim() !== "#")
+ ? String(d.actionUrl).trim()
+ : "/contact/submit";
+ return `
 <section class="${cls} relative overflow-hidden py-20 px-6" ${secStyle}>
+ ${this.renderSectionBgLayer(d)}
+ <div ${anim}>
+ <div class="relative z-10 max-w-xl mx-auto space-y-8">
+ <div class="text-center space-y-3">
+ <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
+ <p class="${subCls}">${esc(d.subheading)}</p>
+ </div>
+ <form action="${esc(actionEndpoint)}" method="POST" class="space-y-4"
+ x-data='{
+ submitting: false,
+ hideBtn: false,
+ feedback: "",
+ isError: false,
+ async submitContact(e) {
+ if (this.submitting) return;
+ const form = e.target;
+ this.submitting = true;
+ this.hideBtn = true;
+ this.isError = false;
+ this.feedback = "";
+ try {
+ const res = await fetch(form.action, {
+ method: "POST",
+ headers: { "Accept": "application/json" },
+ body: new FormData(form)
+ });
+ const data = await res.json().catch(() => ({}));
+ if (!res.ok || data.ok === false) {
+ this.isError = true;
+ this.feedback = data.error || "No se pudo enviar el mensaje.";
+ this.hideBtn = false;
+ this.submitting = false;
+ return;
+ }
+ form.reset();
+ const serverMsg = data.thank_you_msg && String(data.thank_you_msg).trim();
+ this.feedback = serverMsg ? serverMsg : "${safeJsThanks}";
+ setTimeout(() => {
+ this.hideBtn = false;
+ this.submitting = false;
+ }, 6000);
+ } catch (_) {
+ form.submit();
+ }
+ }
+ }'
+ @submit.prevent="submitContact($event)">
+ <input type="text" name="name" placeholder="${esc(i18n.contactName)}" aria-label="${esc(i18n.contactName)}" required class="w-full rounded-xl ${inputCls}">
+ <input type="email" name="email" placeholder="${esc(i18n.contactEmail)}" aria-label="${esc(i18n.contactEmail)}" required class="w-full rounded-xl ${inputCls}">
+ <textarea name="message" rows="4" placeholder="${esc(i18n.contactMessage)}" aria-label="${esc(i18n.contactMessage)}" required class="w-full rounded-xl ${inputCls}"></textarea>
+ <button type="submit" x-show="!hideBtn" class="w-full py-3 rounded-xl font-semibold transition ${acc.btn}">${esc(i18n.contactSend)}</button>
+ <div x-show="feedback" x-text="feedback"
+ :class="isError ? 'bg-red-500/15 border-red-500/40 text-red-500' : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500'"
+ class="p-4 rounded-xl border text-sm font-medium text-center"></div>
+ </form>
+ </div>
+ </div>
+</section>`;
+ }
+
+                 if (sec.type === "spacer") {
+                    const allowedHeights = ["auto", "20vh", "35vh", "50vh", "55vh", "65vh", "80vh"];
+                    const mode = allowedHeights.includes((d.desktopHeight || "").trim())
+                        ? d.desktopHeight.trim()
+                        : "auto";
+                    const isMobilePreview = this.viewport === "mobile";
+                    const displayCls = isMobilePreview ? "hidden" : "hidden md:block";
+                    const initialCss = mode === "auto"
+                        ? "height:240px;min-height:240px"
+                        : `height:${mode};min-height:${mode}`;
+                    const secStyle = this.sectionStyle(d, initialCss);
+                    const autoFitAttrs = mode === "auto"
+                        ? `x-data="{
+                            fitToBrowser() {
+                                if (window.innerWidth < 768) {
+                                    this.$el.style.height = '0px';
+                                    this.$el.style.minHeight = '0px';
+                                    return;
+                                }
+                                const browserH = window.innerHeight || document.documentElement.clientHeight || 800;
+                                const previewWrap = this.$el.closest('.builder-preview-wrap');
+                                const wrapTop = previewWrap ? previewWrap.getBoundingClientRect().top : 0;
+                                const visibleBrowserH = previewWrap
+                                    ? Math.max(240, browserH - Math.max(0, wrapTop))
+                                    : browserH;
+                                const parent = this.$el.parentElement;
+                                if (!parent) return;
+                                let otherSectionsH = 0;
+                                Array.from(parent.children).forEach(el => {
+                                    if (el !== this.$el && el.offsetParent !== null) {
+                                        otherSectionsH += el.getBoundingClientRect().height;
+                                    }
+                                });
+                                const neededH = Math.max(80, Math.round(visibleBrowserH - otherSectionsH));
+                                this.$el.style.height = neededH + 'px';
+                                this.$el.style.minHeight = neededH + 'px';
+                            }
+                        }" x-init="$nextTick(() => fitToBrowser()); requestAnimationFrame(() => fitToBrowser()); setTimeout(() => fitToBrowser(), 150)" @resize.window="fitToBrowser()"`
+                        : "";
+                    return `
+<div ${autoFitAttrs} data-spacer-mode="${esc(mode)}" class="${cls} ${displayCls} relative overflow-hidden w-full shrink-0" ${secStyle}>
     ${this.renderSectionBgLayer(d)}
+</div>`;
+                }
+
+                if (sec.type === "paragraph") {
+                    const rawBody = String(d.body || "").replace(/\r\n/g, "\n");
+                    const rawLines = rawBody.split("\n");
+                    const htmlParts = [];
+                    let inCode = false;
+                    let codeLines = [];
+                    let paraLines = [];
+
+                    const flushParagraph = () => {
+                        if (!paraLines.length) return;
+                        const textBlock = paraLines
+                            .map(l => esc(l))
+                            .join("<br>");
+                        htmlParts.push(`<p class="text-base md:text-lg leading-relaxed ${subCls}">${textBlock}</p>`);
+                        paraLines = [];
+                    };
+
+                    const flushCode = () => {
+                        const escapedCode = codeLines.map(line => esc(line)).join("\n");
+                        htmlParts.push(
+                            `<pre class="rounded-xl bg-slate-950 text-slate-100 border border-slate-800 p-4 overflow-x-auto text-sm leading-relaxed font-mono whitespace-pre"><code>${escapedCode}</code></pre>`
+                        );
+                        codeLines = [];
+                    };
+
+                    const openTagRe = /^(?:<code>|\[code\]|```[a-zA-Z0-9_-]*)\s*$/i;
+                    const closeTagRe = /^(?:<\/code>|\[\/code\]|```)\s*$/i;
+                    const inlineOpenRe = /^(?:<code>|\[code\])([\s\S]*)$/i;
+                    const inlineCloseRe = /^([\s\S]*?)(?:<\/code>|\[\/code\])\s*$/i;
+
+                    for (const line of rawLines) {
+                        const trimmed = line.trim();
+
+                        if (!inCode) {
+                            // Bloque de código en una sola línea: <code>...</code> o [code]...[/code]
+                            const singleMatch = line.match(/^(?:<code>|\[code\])([\s\S]*?)(?:<\/code>|\[\/code\])\s*$/i);
+                            if (singleMatch) {
+                                flushParagraph();
+                                htmlParts.push(
+                                    `<pre class="rounded-xl bg-slate-950 text-slate-100 border border-slate-800 p-4 overflow-x-auto text-sm leading-relaxed font-mono whitespace-pre"><code>${esc(singleMatch[1])}</code></pre>`
+                                );
+                                continue;
+                            }
+
+                            // Apertura multilínea de código
+                            if (openTagRe.test(trimmed)) {
+                                flushParagraph();
+                                inCode = true;
+                                codeLines = [];
+                                continue;
+                            }
+
+                            const inlineOpenMatch = line.match(inlineOpenRe);
+                            if (inlineOpenMatch) {
+                                flushParagraph();
+                                inCode = true;
+                                codeLines = [inlineOpenMatch[1]];
+                                continue;
+                            }
+
+                            // Línea vacía separa párrafos
+                            if (trimmed === "") {
+                                flushParagraph();
+                                continue;
+                            }
+
+                            // Viñeta con "- "
+                            if (trimmed.startsWith("- ")) {
+                                flushParagraph();
+                                htmlParts.push(
+                                    `<li class="ml-6 list-disc text-base md:text-lg leading-relaxed ${subCls}">${esc(trimmed.slice(2))}</li>`
+                                );
+                                continue;
+                            }
+
+                            // Texto normal: preserva espacios/comillas internas y respeta saltos de línea
+                            paraLines.push(line);
+                        } else {
+                            // Dentro de un bloque de código: conservar indentación y espacios exactos
+                            if (closeTagRe.test(trimmed)) {
+                                flushCode();
+                                inCode = false;
+                                continue;
+                            }
+
+                            const inlineCloseMatch = line.match(inlineCloseRe);
+                            if (inlineCloseMatch) {
+                                if (inlineCloseMatch[1].length > 0 || codeLines.length > 0) {
+                                    codeLines.push(inlineCloseMatch[1]);
+                                }
+                                flushCode();
+                                inCode = false;
+                                continue;
+                            }
+
+                            codeLines.push(line);
+                        }
+                    }
+
+                    // Si el usuario dejó abierta la etiqueta de código sin cerrarla aún, cerrarla de forma segura
+                    if (inCode) {
+                        flushCode();
+                    } else {
+                        flushParagraph();
+                    }
+
+                    const blocks = htmlParts.join("\n");
+                    const secStyle = this.sectionStyle(d);
+                    const hSlide = this.hSlideAttrs(d);
+                    return `
+<section class="${cls} relative overflow-hidden py-16 md:py-24 px-6" ${secStyle}>${this.renderSectionBgLayer(d)}
     <div ${anim}>
-        <div class="relative z-10 max-w-xl mx-auto space-y-8">
-            <div class="text-center space-y-3">
-                <h2 class="text-3xl md:text-4xl font-bold text-inherit">${esc(d.heading)}</h2>
-                <p class="${subCls}">${esc(d.subheading)}</p>
+        <div ${hSlide}>
+            <div class="relative z-10 max-w-4xl mx-auto space-y-5">
+                ${d.subheading ? `<p class="text-xs md:text-sm font-semibold uppercase tracking-wider ${subCls}">${esc(d.subheading)}</p>` : ""}
+                ${d.heading ? `<h2 class="text-3xl md:text-5xl font-extrabold tracking-tight text-inherit">${esc(d.heading)}</h2>` : ""}
+                <div class="space-y-4">${blocks}</div>${d.btnText ? `<div class="pt-3"><a href="${esc(d.btnUrl || '/')}" class="inline-block px-6 py-3 rounded-xl font-semibold transition ${acc.btn}">${esc(d.btnText)}</a></div>` : ""}
             </div>
-            <form action="${esc(d.actionUrl)}" method="POST" class="space-y-4">
-                <input type="text" name="name" placeholder="${esc(i18n.contactName)}" aria-label="${esc(i18n.contactName)}" required class="w-full rounded-xl ${inputCls}">
-                <input type="email" name="email" placeholder="${esc(i18n.contactEmail)}" aria-label="${esc(i18n.contactEmail)}" required class="w-full rounded-xl ${inputCls}">
-                <textarea name="message" rows="4" placeholder="${esc(i18n.contactMessage)}" aria-label="${esc(i18n.contactMessage)}" required class="w-full rounded-xl ${inputCls}"></textarea>
-                <button type="submit" class="w-full py-3 rounded-xl font-semibold transition ${acc.btn}">${esc(i18n.contactSend)}</button>
-            </form>
         </div>
     </div>
 </section>`;
                 }
 
-                if (sec.type === "footer") {
+if (sec.type === "footer") {
                     const quickLinks = (d.quickLinksCsv || "").split(",").map(p => {
                         const [lbl, href] = p.split(":").map(s => (s || "").trim());
                         return lbl ? `<li><a href="${esc(href || '#')}" class="hover:underline text-inherit">${esc(lbl)}</a></li>` : "";

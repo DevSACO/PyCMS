@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
+from core.hooks import hooks
 from core.i18n import _, translator
 from core.logger import get_logger
 from core.security import get_current_admin
@@ -21,7 +22,8 @@ UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".apng", ".png", ".webp", ".gif", ".avif", ".ico", ".svg"}
 VIDEO_EXTS = {".mp4", ".mkv", ".webm", ".mov"}
-ALLOWED_EXTS = IMAGE_EXTS | VIDEO_EXTS
+FONT_EXTS = {".woff2", ".woff", ".ttf", ".otf"}
+ALLOWED_EXTS = IMAGE_EXTS | VIDEO_EXTS | FONT_EXTS
 MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_MB", "1024")) * 1024 * 1024
 
 media_router = APIRouter(
@@ -34,6 +36,16 @@ media_templates = Jinja2Templates(directory="core/admin/templates")
 media_templates.env.globals["_"] = _
 media_templates.env.globals["get_lang"] = translator.get_lang
 media_templates.env.globals["available_langs"] = lambda: translator.available_languages
+media_templates.env.globals["hooks"] = hooks
+
+
+
+def _detect_media_type(ext: str) -> str:
+    if ext in VIDEO_EXTS:
+        return "video"
+    if ext in FONT_EXTS:
+        return "font"
+    return "image"
 
 
 def _list_media_files() -> list[dict]:
@@ -54,7 +66,7 @@ def _list_media_files() -> list[dict]:
             {
                 "filename": path.name,
                 "url": f"/uploads/{path.name}",
-                "media_type": "video" if ext in VIDEO_EXTS else "image",
+                "media_type": _detect_media_type(ext),
                 "size_kb": round(stat.st_size / 1024, 1),
                 "mtime": stat.st_mtime,
                 "uploaded_at": datetime.fromtimestamp(stat.st_mtime, tz=UTC).strftime("%Y-%m-%d %H:%M"),
@@ -79,7 +91,7 @@ async def media_gallery_page(request: Request) -> HTMLResponse:
 async def media_list_api(media_type: str | None = None) -> JSONResponse:
     """Endpoint JSON consumido por el modal de Alpine.js en el Page Builder."""
     items = _list_media_files()
-    if media_type in {"image", "video"}:
+    if media_type in {"image", "video", "font"}:
         items = [i for i in items if i["media_type"] == media_type]
     return JSONResponse(content={"items": items})
 
@@ -111,7 +123,7 @@ async def upload_media(file: UploadFile = File(...)) -> JSONResponse:
     finally:
         await file.close()
 
-    m_type = "video" if ext in VIDEO_EXTS else "image"
+    m_type = _detect_media_type(ext)
     logger.info(f"Archivo multimedia subido: {unique_name} ({round(total_bytes / 1024, 1)} KB)")
 
     return JSONResponse(

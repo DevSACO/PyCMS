@@ -1,9 +1,35 @@
 {% extends "base.html" %}
 
-{% block html_class %}scroll-smooth{% endblock %}
+{% block html_class %}scroll-smooth
+<style>
+@media (min-width: 768px) {
+  .pycms-slide-marquee {
+    --pycms-slide-range: clamp(12px, 3vw, 48px);
+    max-width: 100%;
+    animation: pycmsMarqueeX 9s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes pycmsMarqueeX {
+    0%, 100% { transform: translateX(calc(var(--pycms-slide-range) * 0.65)); }
+    50% { transform: translateX(calc(var(--pycms-slide-range) * -0.65)); }
+  }
+}
+@media (max-width: 767.98px) {
+  .pycms-slide-marquee {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+}
+</style>
+{% endblock %}
 {% block title %}{{ post.title }}{% endblock %}
 
 {% block head_assets %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lato:wght@300;400;700;900&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;600;700&family=Merriweather:wght@300;400;700&family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;600;700&family=Roboto:wght@300;400;500;700&family=Source+Sans+3:wght@400;600;700&family=Ubuntu:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/fonts/custom.css">
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,container-queries"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/intersect@3.14.8/dist/cdn.min.js"></script>

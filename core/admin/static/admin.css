@@ -167,7 +167,7 @@ body.editor-page {
 }
 
 .builder-sidebar {
-  width: 384px;
+  width: 430px;
   gap: 24px;
 }
 
@@ -1469,4 +1469,45 @@ body.login-page {
 .lang-switch a.active {
   color: var(--wp-accent);
   font-weight: 700;
+}
+
+/* Submenús laterales desplegables al pasar el ratón */
+.admin-sidebar .sidebar-submenu {
+  position: relative;
+}
+
+.admin-sidebar .sidebar-submenu-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 15px;
+  color: var(--wp-text-light);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-sidebar .sidebar-submenu:hover > .sidebar-submenu-label,
+.admin-sidebar .sidebar-submenu:focus-within > .sidebar-submenu-label {
+  background: var(--wp-hover);
+  color: #72aee6;
+}
+
+.admin-sidebar .sidebar-sublist {
+  display: none;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.admin-sidebar .sidebar-submenu:hover > .sidebar-sublist,
+.admin-sidebar .sidebar-submenu:focus-within > .sidebar-sublist {
+  display: block;
+}
+
+.admin-sidebar .sidebar-sublist a {
+  padding-inline-start: 28px;
+  font-size: 13px;
 }

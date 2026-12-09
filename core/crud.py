@@ -9,6 +9,76 @@ from core.db import AsyncSessionLocal
 from core.models import Post
 from core.cache import CacheManager, redis_client
 
+from html.parser import HTMLParser
+import re
+
+_BLOCKED_RAW_TAGS = frozenset({
+    "script", "iframe", "object", "embed", "form", "input",
+    "button", "meta", "link", "base", "style"
+})
+_URI_ATTRS = frozenset({"href", "src", "xlink:href", "action", "formaction"})
+_DANGEROUS_URI_RE = re.compile(r"^(?:javascript|vbscript|data\s*:\s*text/html)\s*:", re.IGNORECASE)
+
+
+class _SafePostHtmlSanitizer(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=False)
+        self.out: list[str] = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        if t in _BLOCKED_RAW_TAGS:
+            self._skip_depth += 1
+            return
+        if self._skip_depth > 0:
+            return
+        clean_attrs: list[str] = []
+        for k, v in attrs:
+            kl = k.lower()
+            if kl.startswith("on") or kl == "srcdoc":
+                continue
+            if v is not None and kl in _URI_ATTRS and _DANGEROUS_URI_RE.match(v.strip()):
+                continue
+            if v is None:
+                clean_attrs.append(k)
+            else:
+                escaped_v = v.replace('"', "&quot;")
+                clean_attrs.append(f'{k}="{escaped_v}"')
+        attr_str = (" " + " ".join(clean_attrs)) if clean_attrs else ""
+        self.out.append(f"<{tag}{attr_str}>")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t in _BLOCKED_RAW_TAGS:
+            if self._skip_depth > 0:
+                self._skip_depth -= 1
+            return
+        if self._skip_depth == 0:
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth == 0:
+            self.out.append(data)
+
+    def handle_entityref(self, name: str) -> None:
+        if self._skip_depth == 0:
+            self.out.append(f"&{name};")
+
+    def handle_charref(self, name: str) -> None:
+        if self._skip_depth == 0:
+            self.out.append(f"&#{name};")
+
+
+def sanitize_post_html(raw_html: str, post_type: str) -> str:
+    """Sanitiza HTML de entradas (EditorJS) sin alterar secciones del Page Builder."""
+    if post_type != "post" or not raw_html:
+        return raw_html
+    parser = _SafePostHtmlSanitizer()
+    parser.feed(raw_html)
+    parser.close()
+    return "".join(parser.out)
+
 # Alias de tipos modernos (Python 3.12+)
 type PostData = dict[str, Any]
 
@@ -72,7 +142,7 @@ async def create_post(title: str, slug: str, content: str, post_type: str = "pos
             blocks_data = {}
 
         new_post = Post(
-            slug=slug, title=title, content=content, post_type=post_type, status="publish",
+            slug=slug, title=title, content=sanitize_post_html(content, post_type), post_type=post_type, status="publish",
             meta={"autor": "Admin", "version": "1.0", "blocks": blocks_data}
         )
         session.add(new_post)
@@ -101,7 +171,7 @@ async def update_post(
         old_slug = post.slug
         post.title = title
         post.slug = slug
-        post.content = content
+        post.content = sanitize_post_html(content, post_type)
         post.post_type = post_type
 
         try:

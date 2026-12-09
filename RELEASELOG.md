@@ -1,14 +1,12 @@
-# Release v0.2612.07.0-beta
+# Release v0.2612.09.0-rc
 
-**Fecha de liberación:** 2026-12-07  
-**Estado:** Beta
+**Fecha de liberación:** 2026-12-09  
+**Estado:** Release Candidate
 
 ### Resumen del lanzamiento
-Esta versión **Beta** se centra en la madurez visual del **Page Builder** y en el correcto despliegue de estilos en los temas públicos de **PyCMS**:
+La versión **`0.2612.09.0`** amplía las capacidades del **Page Builder**, automatiza la página **404** editable desde la instalación inicial y refuerza la seguridad del contenido HTML en entradas:
 
-- **Interacción más fluida en el constructor:** Ahora puedes reordenar secciones arrastrándolas con el ratón (`⋮⋮`) sin perder los controles rápidos de subir (`↑`), bajar (`↓`) o eliminar (`✕`).
-- **Personalización profunda por bloque:** Cada sección admite ahora su propio color de fondo, color de texto, familia tipográfica e imagen/GIF/WebP de fondo con opacidad ajustable, manteniendo la legibilidad en fondos oscuros o claros.
-- **Estilos de publicación listos:** Se resolvió la carga de `style.css` desde `theme.json` en el tema `default` y el soporte tipográfico de listas, citas, tablas y separadores en las entradas publicadas.
-
-### Nota operativa
-Si al editar `theme.json` o `style.css` en caliente el navegador muestra estilos anteriores, alternar de tema y volver al tema activo fuerza la reconstrucción del loader de Jinja2 y limpia su caché en memoria (`ThemeManager.apply_theme`).
+- **20 acentos y 4 versiones neón:** Mayor variedad visual con degradados y estilos neón (`neon_cyan`, `neon_pink`, `neon_lime`, `neon_purple`).
+- **Bloques `Párrafo` y `Espacio auto`:** Textos extensos con bloques de código raw escapados y relleno vertical automático en escritorio que se oculta en móvil.
+- **Deslizamiento horizontal responsivo:** Animación horizontal en `Texto` activa en escritorio (con escala adaptable al ancho) y estática en móvil.
+- **Página `404` editable y sanitización de `Raw HTML`:** Generación automática de la página `404` en la instalación inicial, traducción corregida en Editor.js y sanitización contra XSS en bloques raw de entradas.

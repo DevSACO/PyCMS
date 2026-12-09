@@ -25,6 +25,7 @@ settings_templates = Jinja2Templates(directory="core/admin/templates")
 settings_templates.env.globals["_"] = _
 settings_templates.env.globals["get_lang"] = translator.get_lang
 settings_templates.env.globals["available_langs"] = lambda: translator.available_languages
+settings_templates.env.globals["hooks"] = hooks
 settings_templates.env.globals["lang_name"] = translator.get_lang_name
 
 # Caché en memoria del favicon activo

@@ -172,3 +172,131 @@ async def perform_install(
     _is_installed = True
     logger.info(_("log_admin_created", username=clean_user))
     return RedirectResponse(url="/login", status_code=303)
+
+
+async def ensure_default_404_page() -> None:
+    """Crea en la primera instalación una página 404 editable en Page Builder (estilo GitHub sin barra de búsqueda)."""
+    try:
+        from core.crud import create_post, get_post_by_slug
+    except Exception:
+        return
+
+    existing = await get_post_by_slug("404")
+    if existing:
+        return
+
+    blocks_payload = {
+        "builder": "alpine-tailwind",
+        "accent": "slate",
+        "sections": [
+            {
+                "id": "err404-navbar",
+                "type": "navbar",
+                "data": {
+                    "brand": "PyCMS",
+                    "btnText": "Inicio",
+                    "btnUrl": "/",
+                    "linksCsv": "Inicio:/, Contacto:/contact",
+                    "theme": "dark",
+                    "animate": False,
+                    "hSlideMode": "none",
+                    "textColor": "",
+                    "fontFamily": "",
+                    "bgColor": "",
+                    "sectionBgUrl": "",
+                    "sectionBgOpacity": 25
+                }
+            },
+            {
+                "id": "err404-paragraph",
+                "type": "paragraph",
+                "data": {
+                    "heading": "404 — Página no encontrada",
+                    "subheading": "Esta no es la página web que estás buscando.",
+                    "body": "Es posible que el enlace esté roto o que la página haya sido movida o eliminada.\n- Puedes volver a la página principal desde el botón inferior.\n- Edita este bloque desde Page Builder y agrega tu imagen o ilustración desde la pestaña Fondo.",
+                    "btnText": "Volver al inicio",
+                    "btnUrl": "/",
+                    "hSlideMode": "slide_left",
+                    "theme": "light",
+                    "animate": True,
+                    "textColor": "",
+                    "fontFamily": "",
+                    "bgColor": "",
+                    "sectionBgUrl": "",
+                    "sectionBgOpacity": 30
+                }
+            },
+            {
+                "id": "err404-spacer",
+                "type": "spacer",
+                "data": {
+                    "desktopHeight": "auto",
+                    "theme": "light",
+                    "animate": False,
+                    "textColor": "",
+                    "fontFamily": "",
+                    "bgColor": "",
+                    "sectionBgUrl": "",
+                    "sectionBgOpacity": 25
+                }
+            },
+            {
+                "id": "err404-footer",
+                "type": "footer",
+                "data": {
+                    "brand": "PyCMS",
+                    "logoUrl": "",
+                    "address": "",
+                    "privacyLabel": "Aviso de privacidad",
+                    "privacyUrl": "/terms-privacy",
+                    "quickLinksCsv": "Inicio:/, Contacto:/contact",
+                    "contactTitle": "Contáctanos",
+                    "contactInfo": "",
+                    "mediaUrl": "",
+                    "loopVideoBg": True,
+                    "copyright": "© 2026 PyCMS.",
+                    "theme": "dark",
+                    "animate": False,
+                    "textColor": "",
+                    "fontFamily": "",
+                    "bgColor": "",
+                    "sectionBgUrl": "",
+                    "sectionBgOpacity": 25
+                }
+            }
+        ]
+    }
+
+    html_404 = """
+<header class="bg-slate-950 text-white border-b border-slate-800/40 sticky top-0 z-40">
+  <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+    <a href="/" class="text-xl font-extrabold tracking-tight text-inherit">PyCMS</a>
+    <a href="/" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-700 hover:bg-slate-600 text-white">Inicio</a>
+  </div>
+</header>
+<section class="bg-white text-slate-900 relative overflow-hidden py-20 px-6">
+  <div class="relative z-10 max-w-4xl mx-auto space-y-5">
+    <p class="text-xs md:text-sm font-semibold uppercase tracking-wider text-slate-600">Esta no es la página web que estás buscando.</p>
+    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-inherit">404 — Página no encontrada</h1>
+    <p class="text-base md:text-lg leading-relaxed text-slate-600">Es posible que el enlace esté roto o que la página haya sido movida o eliminada.</p>
+    <div class="pt-3">
+      <a href="/" class="inline-block px-6 py-3 rounded-xl font-semibold bg-slate-700 hover:bg-slate-600 text-white">Volver al inicio</a>
+    </div>
+  </div>
+</section>
+<footer class="bg-slate-950 text-white py-12 px-6 border-t border-slate-800/40">
+  <div class="max-w-6xl mx-auto text-center text-xs text-slate-300">© 2026 PyCMS.</div>
+</footer>
+""".strip()
+
+    import json
+    try:
+        await create_post(
+            title="Error 404 — Página no encontrada",
+            slug="404",
+            content=html_404,
+            post_type="page",
+            blocks_json=json.dumps(blocks_payload, ensure_ascii=False),
+        )
+    except Exception:
+        pass

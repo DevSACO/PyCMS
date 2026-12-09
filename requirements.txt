@@ -8,3 +8,4 @@ python-multipart
 pyjwt
 passlib[bcrypt]
 python-dotenv
+msal

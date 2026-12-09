@@ -33,11 +33,27 @@
     <nav class="admin-sidebar" aria-label="Admin">
         <ul>
             <li><a href="/admin/posts">📌 {{ _('menu_posts') }}</a></li>
-            <li><a href="/admin/post-create">📝 {{ _('menu_new_post') }}</a></li>
-            <li><a href="/admin/page-builder">🎨 {{ _('menu_new_page') }}</a></li>
-            <li><a href="/admin/themes">🖌️ {{ _('menu_themes') }}</a></li>
-            <li><a href="/admin/media">🖼️ {{ _('menu_media') }}</a></li>
+            <li class="sidebar-submenu" tabindex="0">
+                <span class="sidebar-submenu-label">➕ Crear ▾</span>
+                <ul class="sidebar-sublist">
+                    <li><a href="/admin/post-create">📝 {{ _('menu_new_post') }}</a></li>
+                    <li><a href="/admin/page-builder">🎨 {{ _('menu_new_page') }}</a></li>
+                </ul>
+            </li>
+            <li class="sidebar-submenu" tabindex="0">
+                <span class="sidebar-submenu-label">🛠️ Herramientas ▾</span>
+                <ul class="sidebar-sublist">
+                    <li><a href="/admin/themes">🖌️ {{ _('menu_themes') }}</a></li>
+                    <li><a href="/admin/media">🖼️ {{ _('menu_media') }}</a></li>
+                </ul>
+            </li>
+            {% if hooks is defined %}
+              {{ hooks.do_action_to_string('admin_menu_before_settings', request) | safe }}
+            {% endif %}
             <li><a href="/admin/settings">⚙️ {{ _('menu_settings') }}</a></li>
+            {% if hooks is defined %}
+              {{ hooks.do_action_to_string('admin_menu_after_settings', request) | safe }}
+            {% endif %}
         </ul>
     </nav>
 

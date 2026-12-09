@@ -124,7 +124,7 @@
                     "Delimiter": _("ejs_tool_delimiter"),
                     "Table": _("ejs_tool_table"),
                     "Code": _("ejs_tool_code"),
-                    "Raw HTML": _("ejs_tool_raw_html"),
+                    "Raw HTML": _("ejs_tool_raw"),
                     "Link": _("ejs_tool_link"),
                     "Embed": _("ejs_tool_embed"),
                     "Bold": _("ejs_tool_bold"),
@@ -231,7 +231,35 @@
             showError("Error leyendo los bloques iniciales: " + err.message);
         }
 
-        function escapeHtml(str) {
+        function sanitizeRawHtml(dirtyHtml) {
+      const tpl = document.createElement("template");
+      tpl.innerHTML = String(dirtyHtml || "");
+      const blockedTags = new Set(["SCRIPT", "IFRAME", "OBJECT", "EMBED", "FORM", "INPUT", "BUTTON", "META", "LINK", "BASE", "STYLE"]);
+      const walk = (node) => {
+        Array.from(node.children || []).forEach((el) => {
+          if (blockedTags.has(el.tagName)) {
+            el.remove();
+            return;
+          }
+          Array.from(el.attributes).forEach((attr) => {
+            const name = attr.name.toLowerCase();
+            const val = attr.value.trim().toLowerCase();
+            if (name.startsWith("on") || name === "srcdoc") {
+              el.removeAttribute(attr.name);
+            } else if (["href", "src", "xlink:href", "action", "formaction"].includes(name)) {
+              if (val.startsWith("javascript:") || val.startsWith("vbscript:") || val.startsWith("data:text/html")) {
+                el.removeAttribute(attr.name);
+              }
+            }
+          });
+          walk(el);
+        });
+      };
+      walk(tpl.content);
+      return tpl.innerHTML;
+    }
+
+    function escapeHtml(str) {
             return String(str || "")
                 .replace(/&/g, "&amp;")
                 .replace(/</g, "&lt;")

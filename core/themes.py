@@ -126,6 +126,7 @@ class ThemeManager:
         self.apply_theme(slug)
         # Registramos el inyector automático de CSS en wp_head
         hooks.add_action("wp_head", self.render_theme_styles, priority=5)
+        hooks.add_action("wp_head", self.render_marquee_styles, priority=6)
 
     def apply_theme(self, theme_slug: str) -> bool:
         """Cambia el loader de Jinja2 en caliente sin reiniciar el servidor."""
@@ -176,6 +177,29 @@ class ThemeManager:
                 return f"/themes/{slug}/{clean_path}"
 
         return f"/themes/{self.active_theme_slug}/{clean_path}"
+
+
+    def render_marquee_styles(self) -> str:
+        return """<style>
+@media (min-width: 768px) {
+  .pycms-slide-marquee {
+    --pycms-slide-range: clamp(12px, 3vw, 48px);
+    max-width: 100%;
+    animation: pycmsMarqueeX 9s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes pycmsMarqueeX {
+    0%, 100% { transform: translateX(calc(var(--pycms-slide-range) * 0.65)); }
+    50% { transform: translateX(calc(var(--pycms-slide-range) * -0.65)); }
+  }
+}
+@media (max-width: 767.98px) {
+  .pycms-slide-marquee {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+</style>"""
 
     def render_theme_styles(self) -> str:
         """Genera las etiquetas <link> de CSS externos e internos para wp_head."""
