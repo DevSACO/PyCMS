@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 Mitzahua PyCMS...",
   "startup_msg": "🚀 Peuh PyCMS...",
   "theme_active_badge": "Tlēhco",
-  "theme_applied": "🎨 Tema ōtlēhco: {slug}",
   "theme_author": "Tlahcuilōni",
+  "theme_applied": "🎨 Tema ōtlēhco: {slug}",
   "theme_btn_activate": "Xictlēhui tema",
   "theme_in_use": "Tlēhco",
   "theme_json_error": "Ahmo ōmopualli theme.json īpan '{slug}': {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "Ahmo cateh temas īpan content/themes/.",
   "themes_title": "Temas tlāllōlli",
   "type_page_badge": "Āmatl (Builder)",
-  "type_post_badge": "Tlahcuilōlli (Editor.js)"
+  "type_post_badge": "Tlahcuilōlli (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

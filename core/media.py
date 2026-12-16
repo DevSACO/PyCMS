@@ -10,9 +10,11 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
 from core.hooks import hooks
+from core.plugins import plugin_manager
 from core.i18n import _, translator
 from core.logger import get_logger
 from core.security import get_current_admin
+from core.themes import theme_manager
 
 logger = get_logger("Media")
 
@@ -32,11 +34,22 @@ media_router = APIRouter(
     dependencies=[Depends(get_current_admin)],
 )
 
+from core.admin import static_url
+
 media_templates = Jinja2Templates(directory="core/admin/templates")
+
+
+media_templates.env.globals["static_url"] = static_url
+def get_admin_theme_tokens() -> dict[str, str]:
+    return theme_manager.get_active_theme_tokens()
+
+media_templates.env.globals["admin_tokens"] = get_admin_theme_tokens
+media_templates.env.globals["admin_theme_vars"] = theme_manager.render_admin_theme_vars
 media_templates.env.globals["_"] = _
 media_templates.env.globals["get_lang"] = translator.get_lang
 media_templates.env.globals["available_langs"] = lambda: translator.available_languages
 media_templates.env.globals["hooks"] = hooks
+media_templates.env.globals["is_plugin_active"] = plugin_manager.is_active
 
 
 

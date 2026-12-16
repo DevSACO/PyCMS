@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }} | PyCMS{% endblock %}
+
+{% block head_assets %}
+    {{ super() }}
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+{% endblock %}
+
+{% block body %}
+<main class="pycms-container">
+    <article>
+        <header class="pycms-post-header">
+            <h1>{{ post.title }}</h1>
+            <div class="pycms-meta">
+                {% if post.created_at %}
+                <time datetime="{{ post.created_at[:10] }}">{{ post.created_at[:10] }}</time>
+                {% endif %}
+                {% if post.meta and post.meta.autor %}
+                <span> · {{ post.meta.autor }}</span>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="pycms-content prose max-w-none">
+            {{ post.content | safe }}
+        </div>
+    </article>
+</main>
+{% endblock %}

@@ -17,6 +17,7 @@ from fastapi import Depends, FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from core.admin import static_url
 from core.db import AsyncSessionLocal
 from core.hooks import hooks
 from core.i18n import _, translator
@@ -338,6 +339,8 @@ def register_routes(app: FastAPI) -> None:
     admin_templates.env.globals["get_lang"] = translator.get_lang
     admin_templates.env.globals["available_langs"] = lambda: translator.available_languages
     admin_templates.env.globals["lang_name"] = translator.get_lang_name
+    admin_templates.env.globals["static_url"] = static_url
+    admin_templates.env.globals["hooks"] = hooks
 
     @app.post("/contact/submit")
     async def submit_contact_form(
@@ -527,40 +530,7 @@ def register_routes(app: FastAPI) -> None:
         </div>
         """
 
-        full_page = f"""<!DOCTYPE html>
-<html lang="{html.escape(translator.get_lang())}">
-<head>
-  <meta charset="UTF-8">
-  <title>Mensajes | PyCMS Admin</title>
-  <link rel="stylesheet" href="/admin/static/admin.css">
-</head>
-<body>
-  <header class="admin-topbar">
-    <div class="topbar-left"><a href="/" target="_blank" rel="noopener">🏠 {_("menu_site")}</a></div>
-    <div class="topbar-right"><a href="/logout">🚪 {_("menu_logout")}</a></div>
-  </header>
-  <nav class="admin-sidebar" aria-label="Admin">
-    <ul>
-      <li><a href="/admin/posts">📌 {_("menu_posts")}</a></li>
-      <li class="sidebar-submenu" tabindex="0">
-        <span class="sidebar-submenu-label">➕ Crear ▾</span>
-        <ul class="sidebar-sublist">
-          <li><a href="/admin/post-create">📝 {_("menu_new_post")}</a></li>
-          <li><a href="/admin/page-builder">🎨 {_("menu_new_page")}</a></li>
-        </ul>
-      </li>
-      <li class="sidebar-submenu" tabindex="0">
-        <span class="sidebar-submenu-label">🛠️ Herramientas ▾</span>
-        <ul class="sidebar-sublist">
-          <li><a href="/admin/themes">🖌️ {_("menu_themes")}</a></li>
-          <li><a href="/admin/media">🖼️ {_("menu_media")}</a></li>
-        </ul>
-      </li>
-      <li><a href="/admin/messages">✉️ Mensajes</a></li>
-      <li><a href="/admin/settings">⚙️ {_("menu_settings")}</a></li>
-    </ul>
-  </nav>
-  <main class="admin-main">{body_html}</main>
+        body_with_script = f"""{body_html}
 <script>
 (function() {{
   const selectEl = document.querySelector('select[name="mail_provider"]');
@@ -575,10 +545,12 @@ def register_routes(app: FastAPI) -> None:
   selectEl.addEventListener('change', syncProviderVisibility);
   syncProviderVisibility();
 }})();
-</script>
-</body>
-</html>"""
-        return HTMLResponse(content=full_page)
+</script>"""
+        return admin_templates.TemplateResponse(
+            request=request,
+            name="messages.html",
+            context={"body_html": body_with_script},
+        )
 
     @app.post("/admin/messages/settings", dependencies=[Depends(get_current_admin)])
     async def save_messages_settings(
@@ -654,9 +626,16 @@ def _on_cms_init() -> None:
         register_routes(app_instance)
 
 
-def _render_admin_messages_menu_item(_request=None) -> str:
-    return '<li><a href="/admin/messages">✉️ Mensajes</a></li>'
-
+def _render_admin_messages_menu_item(request=None) -> str:
+    path = getattr(getattr(request, "url", None), "path", "") or ""
+    active_cls = " is-active" if path.startswith("/admin/messages") else ""
+    return (
+        f'<li><a href="/admin/messages" class="sidebar-link{active_cls}">'
+        '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>'
+        '<span>Mensajes</span></a></li>'
+    )
 
 def _on_register_admin_routes(app_instance: FastAPI | None = None) -> None:
     if app_instance is None:

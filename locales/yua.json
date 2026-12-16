@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 Táan u tupik PyCMS...",
   "startup_msg": "🚀 Táan u káajal PyCMS...",
   "theme_active_badge": "Ts'a'aban",
-  "theme_applied": "🎨 Tema ts'a'aban: {slug}",
   "theme_author": "Máax ts'íibt",
+  "theme_applied": "🎨 Tema ts'a'aban: {slug}",
   "theme_btn_activate": "Ts'a' tema",
   "theme_in_use": "Ts'a'aban",
   "theme_json_error": "Ma' páaj u xo'okol theme.json ti' '{slug}': {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "Mina'an temaso'ob ti' content/themes/.",
   "themes_title": "Temaso'ob ts'a'aban",
   "type_page_badge": "Táan ju'un (Builder)",
-  "type_post_badge": "Ts'íib (Editor.js)"
+  "type_post_badge": "Ts'íib (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

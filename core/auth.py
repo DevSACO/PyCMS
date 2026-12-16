@@ -9,7 +9,9 @@ from core.security import verify_password, create_access_token, get_optional_adm
 from core.i18n import _, translator
 
 auth_router = APIRouter(tags=["auth"])
+from core.admin import static_url
 auth_templates = Jinja2Templates(directory="core/admin/templates")
+auth_templates.env.globals["static_url"] = static_url
 auth_templates.env.globals["_"] = _
 auth_templates.env.globals["available_langs"] = lambda: translator.available_languages
 auth_templates.env.globals["get_lang"] = translator.get_lang

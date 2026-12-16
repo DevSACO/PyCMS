@@ -1,15 +1,31 @@
 {
-    "name": "Dark",
-    "version": "1.0.0",
-    "author": "Gema",
-    "description": "Usa las plantillas globales pero cambia completamente el diseño con CSS.",
-    "parent": "default",
-    "styles": {
-        "external": [
-            "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"
-        ],
-        "internal": [
-            "assets/custom.css"
-        ]
-    }
+  "name": "Dark",
+  "version": "1.0.0",
+  "author": "Gema",
+  "description": "Usa las plantillas globales pero cambia completamente el diseño con CSS.",
+  "parent": "default",
+  "styles": {
+    "external": [
+      "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    ],
+    "internal": [
+      "assets/custom.css"
+    ]
+  },
+  "tokens": {
+    "bg_page": "#020617",
+    "bg_surface": "#0f172a",
+    "text_main": "#f8fafc",
+    "text_muted": "#94a3b8",
+    "accent": "#3b82f6",
+    "accent_hover": "#60a5fa",
+    "border": "#1e293b",
+    "border_strong": "#334155",
+    "radius": "10px",
+    "font_family": "\"Inter\", system-ui, -apple-system, sans-serif",
+    "admin_sidebar_bg": "#020617",
+    "admin_topbar_bg": "#020617",
+    "admin_text_light": "#f8fafc",
+    "admin_hover": "#1e293b"
+  }
 }

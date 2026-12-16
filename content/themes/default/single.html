@@ -2,17 +2,16 @@
 
 {% block title %}{{ post.title }} | PyCMS{% endblock %}
 
-{% block head_assets %}
-    {{ super() }}
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-{% endblock %}
+{% block head_assets %}{% endblock %}
+
+{% block body_class %}bg-white text-slate-900{% endblock %}
 
 {% block body %}
-<main class="pycms-container">
+<main class="pycms-single-shell">
     <article>
-        <header class="pycms-post-header">
-            <h1>{{ post.title }}</h1>
-            <div class="pycms-meta">
+        <header class="pycms-post-header max-w-4xl mx-auto px-6 pt-10 pb-4">
+            <h1 class="text-3xl md:text-4xl font-bold tracking-tight">{{ post.title }}</h1>
+            <div class="pycms-meta text-sm text-slate-500 mt-2">
                 {% if post.created_at %}
                 <time datetime="{{ post.created_at[:10] }}">{{ post.created_at[:10] }}</time>
                 {% endif %}
@@ -22,7 +21,7 @@
             </div>
         </header>
 
-        <div class="pycms-content prose max-w-none">
+        <div class="pycms-content prose max-w-4xl mx-auto px-6 pb-12">
             {{ post.content | safe }}
         </div>
     </article>

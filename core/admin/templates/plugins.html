@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Plugins · PyCMS Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page-head">
+  <h1>🧩 Plugins</h1>
+</div>
+
+{% if notice %}
+<div class="notice-success">{{ notice }}</div>
+{% endif %}
+
+{% if error %}
+<div class="notice-error">{{ error }}</div>
+{% endif %}
+
+<section class="settings-card" style="margin-bottom: 24px;">
+  <div>
+    <h2>Instalar o actualizar plugin desde archivo comprimido</h2>
+    <p class="settings-hint">
+      Sube una carpeta de plugin comprimida (debe incluir <code>main.py</code>). Formatos admitidos:
+      <code>.zip</code>, <code>.tar</code>, <code>.tar.gz</code>, <code>.tgz</code>,
+      <code>.tar.xz</code>, <code>.txz</code>, <code>.tar.bz2</code>, <code>.tbz2</code> y <code>.tar.zst</code>.
+    </p>
+  </div>
+
+  <form method="POST" action="/admin/plugins/upload" enctype="multipart/form-data" class="input-row">
+    <input
+      type="file"
+      name="plugin_archive"
+      accept=".zip,.tar,.gz,.tgz,.xz,.txz,.bz2,.tbz2,.zst,.tzst,application/zip,application/x-tar,application/gzip,application/x-xz,application/x-bzip2"
+      required
+      class="input-mono"
+    >
+    <button type="submit" class="btn btn-primary">⬆️  Subir e instalar plugin</button>
+  </form>
+</section>
+
+<div class="themes-grid">
+  {% for p in plugins %}
+  {% set meta = p.metadata or {} %}
+  <article
+    class="theme-card{% if p.is_active %} is-active{% endif %}"
+    {% if p.load_error %}style="border-color: #f5c2c7;"{% endif %}
+  >
+    <div>
+      <div class="theme-card-head">
+        <h2>{{ meta.get('name') or p.name }}</h2>
+        {% if p.is_active %}
+        <span class="badge badge-post">Activo</span>
+        {% elif p.load_error %}
+        <span class="badge" style="background: #fde8e8; color: #b42318; border: 1px solid #f8b4b4;">Error de carga</span>
+        {% else %}
+        <span class="badge" style="background: var(--border-soft); color: var(--ink-muted);">Inactivo</span>
+        {% endif %}
+      </div>
+
+      <p class="theme-desc">
+        {{ meta.get('description') or 'Extensión instalada en content/plugins/' ~ p.name }}
+      </p>
+
+      {% if p.load_error %}
+      <div
+        class="notice-error"
+        style="margin: 10px 0 12px; padding: 10px 12px; font-size: 0.85rem; line-height: 1.45; word-break: break-word;"
+      >
+        <strong>No se pudo cargar este plugin:</strong><br>
+        <code>{{ p.load_error }}</code>
+      </div>
+      {% endif %}
+
+      <div class="theme-meta">
+        <span><strong>Slug:</strong> <code>{{ p.name }}</code></span>
+        <span><strong>Versión:</strong> {{ meta.get('version') or '1.0.0' }}</span>
+        <span><strong>Autor:</strong> {{ meta.get('author') or 'PyCMS' }}</span>
+      </div>
+    </div>
+
+    <div class="theme-card-foot" style="gap: 8px; flex-wrap: wrap;">
+      {% if p.is_active and meta.get('settings_url') %}
+      <a href="{{ meta.get('settings_url') }}" class="btn btn-secondary">⚙️  Configurar</a>
+      {% endif %}
+
+      <form method="POST" action="/admin/plugins/toggle" class="inline-form">
+        <input type="hidden" name="plugin_name" value="{{ p.name }}">
+        {% if p.is_active %}
+        <input type="hidden" name="action" value="deactivate">
+        <button type="submit" class="btn btn-secondary">Desactivar</button>
+        {% else %}
+        <input type="hidden" name="action" value="activate">
+        <button type="submit" class="btn btn-primary">{% if p.load_error %}🔄 Reintentar{% else %}Activar{% endif %}</button>
+        {% endif %}
+      </form>
+
+      <form
+        method="POST"
+        action="/admin/plugins/delete"
+        class="inline-form"
+        onsubmit="return confirm('¿Eliminar permanentemente el plugin {{ p.name }}?');"
+      >
+        <input type="hidden" name="plugin_name" value="{{ p.name }}">
+        <button type="submit" class="btn btn-danger">🗑️  Eliminar</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <p class="mono-muted">No hay plugins instalados en <code>content/plugins/</code>.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 Cayuze' PyCMS...",
   "startup_msg": "🚀 Guzulú PyCMS...",
   "theme_active_badge": "Cayuni",
-  "theme_applied": "🎨 Tema cayuni: {slug}",
   "theme_author": "Binni bicaa",
+  "theme_applied": "🎨 Tema cayuni: {slug}",
   "theme_btn_activate": "Guni tema",
   "theme_in_use": "Cayuni",
   "theme_json_error": "Qué zanda gui'da' theme.json lu '{slug}': {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "Gasti' tema lu content/themes/.",
   "themes_title": "Temas bicha'a",
   "type_page_badge": "Yaza (Builder)",
-  "type_post_badge": "Guuze' (Editor.js)"
+  "type_post_badge": "Guuze' (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

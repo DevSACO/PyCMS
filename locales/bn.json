@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 PyCMS বন্ধ হচ্ছে...",
   "startup_msg": "🚀 PyCMS চালু হচ্ছে...",
   "theme_active_badge": "সক্রিয়",
-  "theme_applied": "🎨 সক্রিয় থিম প্রয়োগ করা হয়েছে: {slug}",
   "theme_author": "লেখক",
+  "theme_applied": "🎨 সক্রিয় থিম প্রয়োগ করা হয়েছে: {slug}",
   "theme_btn_activate": "থিম সক্রিয় করুন",
   "theme_in_use": "ব্যবহারে আছে",
   "theme_json_error": "'{slug}'-এ theme.json পড়তে ত্রুটি: {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "content/themes/ এ কোনো থিম পাওয়া যায়নি।",
   "themes_title": "ইনস্টল করা থিম",
   "type_page_badge": "পেজ (Builder)",
-  "type_post_badge": "পোস্ট (Editor.js)"
+  "type_post_badge": "পোস্ট (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

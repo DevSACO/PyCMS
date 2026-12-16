@@ -32,9 +32,15 @@
             <td class="mono-muted">/{{ post.slug }}</td>
             <td class="cell-actions">
                 <div class="cell-actions-inner">
+                    {% if post.post_type == 'page' and is_plugin_active('page_builder') %}
+                    <a href="/admin/page-edit/{{ post.id }}" class="btn btn-primary">
+                        {{ _('btn_edit') }}
+                    </a>
+                    {% elif post.post_type != 'page' and is_plugin_active('post_builder') %}
                     <a href="/admin/post-edit/{{ post.id }}" class="btn btn-primary">
                         {{ _('btn_edit') }}
                     </a>
+                    {% endif %}
                     <form method="POST" action="/admin/post-delete/{{ post.id }}" class="inline-form"
                           onsubmit='return confirm({{ _("confirm_delete") | tojson }});'>
                         <button type="submit" class="btn btn-danger">

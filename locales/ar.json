@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 إيقاف PyCMS...",
   "startup_msg": "🚀 بدء تشغيل PyCMS...",
   "theme_active_badge": "نشط",
-  "theme_applied": "🎨 تم تطبيق القالب النشط: {slug}",
   "theme_author": "المؤلف",
+  "theme_applied": "🎨 تم تطبيق القالب النشط: {slug}",
   "theme_btn_activate": "تفعيل القالب",
   "theme_in_use": "قيد الاستخدام",
   "theme_json_error": "خطأ في قراءة theme.json في '{slug}': {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "لم يتم العثور على قوالب في content/themes/.",
   "themes_title": "القوالب المثبتة",
   "type_page_badge": "صفحة (Builder)",
-  "type_post_badge": "مقال (Editor.js)"
+  "type_post_badge": "مقال (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

@@ -1,0 +1,8 @@
+{
+  "name": "Post Builder (Editor.js)",
+  "slug": "post_builder",
+  "version": "1.0.0",
+  "description": "Editor por bloques con Editor.js para crear y editar entradas/artículos.",
+  "author": "PyCMS",
+  "active": true
+}

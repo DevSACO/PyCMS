@@ -8,6 +8,9 @@
 
 Todos los cambios notables en **PyCMS** se documentan en este archivo.
 
+El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
+y este proyecto sigue el esquema de versionado `0.YYMM.DD.PATCH`.
+
 El proyecto utiliza un esquema de versionado `MAJOR.YYMM.DD.REV` (ej. `0.2611.30.0`), donde:
 - `MAJOR`: `0` para versiones beta / pre-lanzamiento, `1+` para versiones estables.
 - `YYMM`: Año y mes de la modificación.
@@ -15,6 +18,36 @@ El proyecto utiliza un esquema de versionado `MAJOR.YYMM.DD.REV` (ej. `0.2611.30
 - `REV`: Número de compilación o parche dentro del mismo día (`0` = versión inicial).
 
 ---
+
+## [0.2612.15.0] - 2026-12-15
+
+### Added
+* **Menu Builder (`content/plugins/menu_builder/main.py`):**
+  * Reordenamiento interactivo mediante **Drag & Drop** nativo (`draggable="true"`, `@dragstart`, `@dragover`, `@drop`, `@dragend`) desde el controlador `⋮⋮` en la lista de ítems del menú[span_6](start_span)[span_6](end_span).
+  * Homologación visual de tarjetas acordeón (`.builder-block-item`, `.builder-block-header`, `.builder-block-title-btn`, `.builder-block-actions`, `.builder-block-body`) idénticas al diseño oscuro de Page Builder, incluyendo estado activo (`.is-active`) e indicadores de arrastre (`.is-dragging`, `.is-drag-over`)[span_7](start_span)[span_7](end_span).
+* **Header & Footer Builder (`content/plugins/header_footer_builder/main.py`):**
+  * Botón selector de galería multimedia (`openMediaPicker`) para el logotipo del **Footer** (`cfg.footer.logoUrl`)[span_8](start_span)[span_8](end_span).
+  * Renderizado en tiempo real dentro de la vista previa en vivo (`<footer>`) del logotipo configurado (`cfg.footer.logoUrl` con `cfg.footer.logoHeight`) y fondos de imagen o video (`cfg.footer.mediaUrl` mediante `isVideoMedia()`)[span_9](start_span)[span_9](end_span).
+* **Motor de Temas (`core/themes.py`):**
+  * Inyección automática de variables CSS globales del tema activo (`--pycms-bg-page`, `--pycms-bg-surface`, `--pycms-text-main`, `--pycms-text-muted`, `--pycms-accent`, `--pycms-accent-hover`, `--pycms-border`, `--pycms-border-strong`, `--pycms-radius`, `--pycms-font-family`) en `wp_head`[span_10](start_span)[span_10](end_span).
+  * Carga global de tipografías personalizadas (`/fonts/custom.css`) y ajuste automático de espaciado superior (`padding-top: 5.25rem` con compensación negativa en bloques `min-h-screen`) cuando el menú cápsula fijo (`[data-pycms-menu="capsule"]`) está activo[span_11](start_span)[span_11](end_span).
+
+### Changed
+* **Plantillas del Tema Default (`content/themes/default/`):**
+  * Centralización de assets de frontend (Google Fonts, Tailwind CSS con plugins `forms`, `typography`, `aspect-ratio`, `container-queries` y Alpine.js `3.14.8` con `@alpinejs/collapse` y `@alpinejs/intersect`) en `base.html`[span_12](start_span)[span_12](end_span).
+  * Actualización de `index.html` y `single.html` (`.pycms-single-shell`) para evitar cabeceras estáticas duplicadas cuando un plugin inyecta su propio `<header>` (`data-pycms-menu` o `data-pycms-hf-header`)[span_13](start_span)[span_13](end_span).
+
+### Fixed
+* **Header & Footer Builder (`content/plugins/header_footer_builder/main.py`):**
+  * **Enlace cruzado de campos:** Corregido bug crítico en la pestaña *Header* donde los inputs de URL de logotipo y altura modificaban por error `cfg.footer.logoUrl` y `cfg.footer.logoHeight` en lugar de `cfg.header.logoUrl` y `cfg.header.logoHeight`[span_14](start_span)[span_14](end_span).
+  * **Guardado de configuración:** Implementado el método faltante `submitConfig()` dentro de `hfDesigner()` que impedía guardar cambios al pulsar el botón superior[span_15](start_span)[span_15](end_span).
+  * **Sincronización con Menu Builder:** Mejorada `_is_menu_builder_active_globally()` verificando `plugin_manager.is_active("menu_builder")` para evitar colisiones o doble cabecera[span_16](start_span)[span_16](end_span).
+  * **Codificación UTF-8:** Limpieza de caracteres dañados (mojibake) en botones del selector de medios y encabezado del modal multimedia[span_17](start_span)[span_17](end_span).
+* **Menu Builder (`content/plugins/menu_builder/main.py`):**
+  * **Error de ejecución (`NameError`):** Escapadas llaves CSS (`{{` y `}}`) dentro de bloques `<style>` embebidos en plantillas f-string de Python que provocaban `NameError: name 'width' is not defined` en Uvicorn/FastAPI[span_18](start_span)[span_18](end_span).
+  * **Especificidad CSS y desbordamientos:** Inyección de estilos del sidebar al final de `<head>` para evitar sobreescritura por `@tailwindcss/forms` y agregado de `min-w-0` en filas de ítems y tarjetas de opciones del Mega Menú[span_19](start_span)[span_19](end_span).
+* **Plantilla de Páginas (`content/themes/default/page.html`):**
+  * Eliminada inyección inválida de etiqueta `<style>` dentro de `{% block html_class %}` que rompía el atributo `class` de `<html>`, así como scripts CDN duplicados[span_20](start_span)[span_20](end_span).
 
 ## [0.2612.09.0] - 2026-12-09 (RC)
 

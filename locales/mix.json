@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 Kuu PyCMS...",
   "startup_msg": "🚀 Koo PyCMS...",
   "theme_active_badge": "Koo",
-  "theme_applied": "🎨 Tema koo: {slug}",
   "theme_author": "Na'a",
+  "theme_applied": "🎨 Tema koo: {slug}",
   "theme_btn_activate": "Koo tema",
   "theme_in_use": "Koo",
   "theme_json_error": "Ndi'i ni koo theme.json nuu '{slug}': {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "Ndi'i ni temas nuu content/themes/.",
   "themes_title": "Temas koo",
   "type_page_badge": "Tuti (Builder)",
-  "type_post_badge": "Tuti (Editor.js)"
+  "type_post_badge": "Tuti (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

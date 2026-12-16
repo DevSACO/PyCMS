@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+  <html lang="{{ get_lang() if get_lang is defined else 'es' }}" class="{% block html_class %}{% endblock %}">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PyCMS{% endblock %}</title>
+    {% block head_assets %}{% endblock %}
+    {{ wp_head() | safe }}
+  </head>
+  <body class="{% block body_class %}{% endblock %}">
+    {% block body %}{% endblock %}
+    {{ wp_footer() | safe }}
+  </body>
+</html>

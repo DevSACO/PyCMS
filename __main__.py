@@ -1,6 +1,11 @@
 # __main__.py
 import os
 import uvicorn
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.templating import Jinja2Templates
@@ -38,6 +43,8 @@ async def lifespan(app: FastAPI):
     await init_installer()
     await init_settings()
 
+    plugin_manager.bind_app(app)
+    await plugin_manager.sync_state_from_db()
     await theme_manager.load_active_theme_from_db()
 
     yield
@@ -101,6 +108,7 @@ app.include_router(settings_router)
 
 if not getattr(app, "_plugins_bootstrapped", False):
     app._plugins_bootstrapped = True
+    plugin_manager.bind_app(app)
     plugin_manager.activate_all()
     hooks.do_action("cms_init")
     hooks.do_action("admin_register_routes", app)
@@ -146,6 +154,11 @@ async def custom_fonts_stylesheet() -> Response:
             )
     return Response(content="\n\n".join(rules), media_type="text/css")
 
+
+# Asegurar que todos los plugins activos tengan sus rutas antes del catch-all
+for _p_info in list(plugin_manager._registry.values()):
+    if _p_info.is_active:
+        plugin_manager._register_plugin_routes(_p_info)
 
 @app.get("/{slug:path}")
 async def serve_page(request: Request, slug: str = "home"):

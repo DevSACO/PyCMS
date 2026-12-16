@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ _('builder_edit_page') if post else _('builder_new_page') }} | PyCMS Builder</title>
-    <link rel="stylesheet" href="/admin/static/admin.css">
+    <link rel="stylesheet" href="{{ static_url('/admin/static/admin.css') }}">
     <script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,container-queries"></script>
     <style>
         .builder-sidebar input:not([type="checkbox"]):not([type="range"]):not([type="color"]),
@@ -1184,7 +1184,7 @@
 </div>
 
 <form id="builder-form" method="POST"
-      action="{{ '/admin/post-edit/' ~ post.id if post else '/admin/post-create' }}">
+      action="{{ '/admin/page-edit/' ~ post.id if post else '/admin/page-builder' }}">
     <input type="hidden" name="title" :value="title">
     <input type="hidden" name="slug" :value="slug">
     <input type="hidden" name="post_type" value="page">

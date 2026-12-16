@@ -14,7 +14,9 @@ from core.security import get_password_hash
 logger = get_logger("Install")
 
 install_router = APIRouter(tags=["install"])
+from core.admin import static_url
 install_templates = Jinja2Templates(directory="core/admin/templates")
+install_templates.env.globals["static_url"] = static_url
 install_templates.env.globals["_"] = _
 install_templates.env.globals["get_lang"] = translator.get_lang
 install_templates.env.globals["available_langs"] = lambda: translator.available_languages

@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 Arrêt de PyCMS...",
   "startup_msg": "🚀 Démarrage de PyCMS...",
   "theme_active_badge": "Actif",
-  "theme_applied": "🎨 Thème actif appliqué : {slug}",
   "theme_author": "Auteur",
+  "theme_applied": "🎨 Thème actif appliqué : {slug}",
   "theme_btn_activate": "Activer le thème",
   "theme_in_use": "En cours d'utilisation",
   "theme_json_error": "Erreur lors de la lecture de theme.json dans '{slug}' : {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "Aucun thème trouvé dans content/themes/.",
   "themes_title": "Thèmes installés",
   "type_page_badge": "Page (Builder)",
-  "type_post_badge": "Article (Editor.js)"
+  "type_post_badge": "Article (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

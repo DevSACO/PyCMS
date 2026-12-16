@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 Yak ta tupel PyCMS...",
   "startup_msg": "🚀 Lik PyCMS...",
   "theme_active_badge": "Mo'bil",
-  "theme_applied": "🎨 Tema mo'bil: {slug}",
   "theme_author": "Jts'ibajel",
+  "theme_applied": "🎨 Tema mo'bil: {slug}",
   "theme_btn_activate": "Mo'tes tema",
   "theme_in_use": "Mo'bil",
   "theme_json_error": "Ma' xujt' sk'oponel theme.json ta '{slug}': {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "Ma'yuk temasetik ta content/themes/.",
   "themes_title": "Temasetik ts'a'bil",
   "type_page_badge": "Jun (Builder)",
-  "type_post_badge": "Ts'ibajel (Editor.js)"
+  "type_post_badge": "Ts'ibajel (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

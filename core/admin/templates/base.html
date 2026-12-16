@@ -1,64 +1,193 @@
 <!DOCTYPE html>
 <html lang="{{ get_lang() if get_lang is defined else 'es' }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" href="/favicon.ico">
-    <title>{% block title %}PyCMS Admin{% endblock %}</title>
-    <link rel="stylesheet" href="/admin/static/admin.css">
-    {% block head_extra %}{% endblock %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico">
+  <title>{% block title %}PyCMS Admin{% endblock %}</title>
+  <link rel="stylesheet" href="{{ static_url('/admin/static/admin.css') }}">
+  {% if admin_theme_vars is defined %}{{ admin_theme_vars() | safe }}{% endif %}
+  {% block head_extra %}{% endblock %}
 </head>
 <body>
-    <header class="admin-topbar">
-        <div class="topbar-left">
-            <a href="/" target="_blank" rel="noopener">🏠 {{ _('menu_site') }}</a>
+  <header class="admin-topbar">
+    <div class="topbar-left">
+      <a href="/" target="_blank" rel="noopener" class="topbar-site-link">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/></svg>
+        <span>{{ _('menu_site') }}</span>
+      </a>
 
-            {% if request.url.path.rstrip('/') == '/admin/posts' %}
-            <div class="topbar-dropdown">
-                <button type="button" class="topbar-dropdown-btn">
-                    ➕ {{ _('menu_add_new') }} ▾
-                </button>
-                <div class="topbar-dropdown-menu">
-                    <a href="/admin/post-create">📝 {{ _('menu_new_post') }}</a>
-                    <a href="/admin/page-builder">🎨 {{ _('menu_new_page') }}</a>
-                </div>
-            </div>
-            {% endif %}
+      {% if request.url.path.rstrip('/') == '/admin/posts' %}
+      <div class="topbar-dropdown" data-click-dropdown>
+        <button type="button" class="topbar-dropdown-btn" aria-expanded="false">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+          <span>{{ _('menu_add_new') }}</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <div class="topbar-dropdown-menu">
+          <a href="/admin/post-create">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>{{ _('menu_new_post') }}</span>
+          </a>
+          <a href="/admin/page-builder">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            <span>{{ _('menu_new_page') }}</span>
+          </a>
         </div>
-        <div class="topbar-right">
-            <a href="/logout">🚪 {{ _('menu_logout') }}</a>
-        </div>
-    </header>
+      </div>
+      {% endif %}
+    </div>
+    <div class="topbar-right">
+      <a href="/logout" class="topbar-logout-btn">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>{{ _('menu_logout') }}</span>
+      </a>
+    </div>
+  </header>
 
-    <nav class="admin-sidebar" aria-label="Admin">
-        <ul>
-            <li><a href="/admin/posts">📌 {{ _('menu_posts') }}</a></li>
-            <li class="sidebar-submenu" tabindex="0">
-                <span class="sidebar-submenu-label">➕ Crear ▾</span>
-                <ul class="sidebar-sublist">
-                    <li><a href="/admin/post-create">📝 {{ _('menu_new_post') }}</a></li>
-                    <li><a href="/admin/page-builder">🎨 {{ _('menu_new_page') }}</a></li>
-                </ul>
-            </li>
-            <li class="sidebar-submenu" tabindex="0">
-                <span class="sidebar-submenu-label">🛠️ Herramientas ▾</span>
-                <ul class="sidebar-sublist">
-                    <li><a href="/admin/themes">🖌️ {{ _('menu_themes') }}</a></li>
-                    <li><a href="/admin/media">🖼️ {{ _('menu_media') }}</a></li>
-                </ul>
-            </li>
+  {% set p = request.url.path %}
+  {% set in_create = p.startswith('/admin/post-create') or p.startswith('/admin/page-builder') or p.startswith('/admin/post-edit') %}
+  {% set in_tools = p.startswith('/admin/themes') or p.startswith('/admin/media') or p.startswith('/admin/plugins') %}
+
+  <nav class="admin-sidebar" aria-label="Admin">
+    <ul>
+      <li>
+        <a href="/admin/posts" class="sidebar-link{% if p.startswith('/admin/posts') or p == '/admin' or p == '/admin/' %} is-active{% endif %}">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>{{ _('menu_posts') }}</span>
+        </a>
+      </li>
+
+      <li class="sidebar-submenu{% if in_create %} is-open{% endif %}">
+        <button type="button" class="sidebar-submenu-label{% if in_create %} is-active{% endif %}" aria-expanded="{{ 'true' if in_create else 'false' }}">
+          <span class="sidebar-label-main">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+            <span>Crear</span>
+          </span>
+          <span class="submenu-caret" aria-hidden="true">▾</span>
+        </button>
+        <ul class="sidebar-sublist">
             {% if hooks is defined %}
-              {{ hooks.do_action_to_string('admin_menu_before_settings', request) | safe }}
+            {{ hooks.do_action_to_string('admin_create_menu_items', request) | safe }}
             {% endif %}
-            <li><a href="/admin/settings">⚙️ {{ _('menu_settings') }}</a></li>
-            {% if hooks is defined %}
-              {{ hooks.do_action_to_string('admin_menu_after_settings', request) | safe }}
-            {% endif %}
+          </ul>
+      </li>
+
+      <li class="sidebar-submenu{% if in_tools %} is-open{% endif %}">
+        <button type="button" class="sidebar-submenu-label{% if in_tools %} is-active{% endif %}" aria-expanded="{{ 'true' if in_tools else 'false' }}">
+          <span class="sidebar-label-main">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Herramientas</span>
+          </span>
+          <span class="submenu-caret" aria-hidden="true">▾</span>
+        </button>
+        <ul class="sidebar-sublist">
+          <li>
+            <a href="/admin/themes" class="{% if p.startswith('/admin/themes') %}is-active{% endif %}">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 0 0 0 20 2 2 0 0 0 2-2v-1a2 2 0 0 1 2-2h2a4 4 0 0 0 4-4 10 10 0 0 0-10-11Z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>
+              <span>{{ _('menu_themes') }}</span>
+            </a>
+          </li>
+          <li>
+            <a href="/admin/media" class="{% if p.startswith('/admin/media') %}is-active{% endif %}">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <span>{{ _('menu_media') }}</span>
+            </a>
+          </li>
+          <li>
+            <a href="/admin/plugins" class="{% if p.startswith('/admin/plugins') %}is-active{% endif %}">
+              <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4"/><path d="M8 6h8v4a4 4 0 0 1-8 0V6Z"/><path d="M10 14v4a2 2 0 0 0 4 0v-4"/></svg>
+              <span>Plugins</span>
+            </a>
+          </li>
+          {% if hooks is defined %}
+          {{ hooks.do_action_to_string('admin_tools_submenu', request) | safe }}
+          {% endif %}
         </ul>
-    </nav>
+      </li>
 
-    <main class="admin-main">
-        {% block content %}{% endblock %}
-    </main>
+      {% if hooks is defined %}
+      {{ hooks.do_action_to_string('admin_menu_before_settings', request) | safe }}
+      {% endif %}
+      <li>
+        <a href="/admin/settings" class="sidebar-link{% if p.startswith('/admin/settings') %} is-active{% endif %}">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>{{ _('menu_settings') }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="admin-main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    (function () {
+      const submenus = Array.from(document.querySelectorAll('.admin-sidebar .sidebar-submenu'));
+      const topDropdowns = Array.from(document.querySelectorAll('.admin-topbar [data-click-dropdown]'));
+
+      function closeAllSubmenus(except) {
+        submenus.forEach((item) => {
+          if (item === except) return;
+          item.classList.remove('is-open');
+          const btn = item.querySelector('.sidebar-submenu-label');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function closeAllTopDropdowns(except) {
+        topDropdowns.forEach((drop) => {
+          if (drop === except) return;
+          drop.classList.remove('is-open');
+          const btn = drop.querySelector('.topbar-dropdown-btn');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      submenus.forEach((submenu) => {
+        const trigger = submenu.querySelector('.sidebar-submenu-label');
+        if (!trigger) return;
+
+        trigger.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const willOpen = !submenu.classList.contains('is-open');
+          closeAllSubmenus(submenu);
+          submenu.classList.toggle('is-open', willOpen);
+          trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+      });
+
+      topDropdowns.forEach((drop) => {
+        const btn = drop.querySelector('.topbar-dropdown-btn');
+        if (!btn) return;
+        btn.addEventListener('click', (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const willOpen = !drop.classList.contains('is-open');
+          closeAllTopDropdowns(drop);
+          drop.classList.toggle('is-open', willOpen);
+          btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        });
+      });
+
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.admin-sidebar .sidebar-submenu')) {
+          closeAllSubmenus(null);
+        }
+        if (!event.target.closest('.admin-topbar [data-click-dropdown]')) {
+          closeAllTopDropdowns(null);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeAllSubmenus(null);
+          closeAllTopDropdowns(null);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

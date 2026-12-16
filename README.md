@@ -15,7 +15,7 @@
 
 ```text
 
-0 . 2612 . 09 . 0
+0 . 2612 . 15 . 0
 │    │      │   └── Revisión del día (0 = inicial, 1, 2... para parches el mismo día)
 │    │      └────── Día del cambio (01–31)
 │    └───────────── Año y Mes (YYMM, ej. 2612 = diciembre 2026)
@@ -110,17 +110,52 @@ PyCMS/
 
 </details>
 
-## Características principales
+## 🧩 Estructura y empaquetado de Plugins
 
-- **Editor Dual Inteligente:**
-  - **Entradas (`post`):** Redacción estructurada por bloques con **Editor.js**.
-  - **Páginas (`page`):** Constructor visual tipo *landing page* en tiempo real con **Alpine.js + Tailwind CSS** (vista escritorio/móvil, acentos de color y bloques arrastrables/reordenables).
-  - Posibilidad de alternar entre ambos editores desde el panel (`?mode=editor` / `?mode=builder`).
-- **Instalación Zero-Config (`/install`):** Al arrancar por primera vez con una base de datos vacía, crea automáticamente la página de bienvenida `home` y habilita un asistente seguro para crear el usuario administrador. Una vez configurado, `/install` se bloquea automáticamente.
-- **Motor de Temas y Plugins en caliente:** Descubre temas en `content/themes/` y permite cambiarlos desde `/admin/themes` sin reiniciar. Incluye sistema de *hooks* (`wp_head`, `wp_footer`, `cms_init`, `cms_shutdown`).
-- **Alto rendimiento con Caché Redis:** Lectura rápida por `slug` con invalidación concurrente (`asyncio.TaskGroup`) al crear, editar o eliminar contenidos.
-- **Internacionalización nativa (i18n):** Interfaz de administración, instalación, login y logs del servidor bilingües (**ES / EN**) con estructuras inmutables (`frozendict`) y persistencia por cookie.
-- **Seguridad moderna:** Sesiones JWT firmadas con **HS512**, contraseñas con **bcrypt**, contenedor Docker ejecutado con usuario no-root (`pycms`) y redirección inteligente en `/login`.
+Para instalar o actualizar un plugin desde el panel de administración (`/admin/plugins`), el archivo comprimido (`.zip`, `.tar`, `.tar.gz`, `.tgz`, `.tar.xz`, `.txz`, `.tar.bz2`, `.tbz2` o `.tar.zst`) debe contener **una única carpeta raíz** con el *slug* del plugin y el archivo obligatorio `main.py` en su interior.
+
+### Estructura del paquete comprimido
+
+```text
+mi_plugin.zip (o mi_plugin.tar.gz)
+└── mi_plugin/                   # Carpeta raíz única (solo caracteres [A-Za-z0-9_-])
+    ├── main.py                  # OBLIGATORIO: punto de entrada y registro de rutas/hooks
+    ├── plugin.json              # Opcional: metadatos (nombre, versión, autor, descripción)
+    ├── templates/               # Opcional: plantillas Jinja2 propias del plugin
+    │   └── vista.html
+    └── static/                  # Opcional: archivos CSS, JS o imágenes propias
+        └── estilo.css
+```
+
+## Reglas de seguridad del instalador
+
+* **Al subir un paquete comprimido, PluginManager aplica las siguientes validaciones antes de extraerlo en content/plugins/:
+  * **Formatos admitidos: únicamente .zip, .tar, .tar.gz, .tgz, .tar.xz, .txz, .tar.bz2, .tbz2 y .tar.zst (límite máximo de 50 MB).
+  * **Nombre de carpeta válido: el identificador (slug) de la carpeta raíz solo puede contener letras, números, guiones medios y guiones bajos ([A-Za-z0-9_-]).
+  * **Carpeta raíz única y punto de entrada: el paquete debe contener exactamente una carpeta en el primer nivel y un archivo main.py válido dentro de ella.
+  * **Protección contra Path Traversal y enlaces simbólicos: se bloquea cualquier archivo que contenga rutas relativas ascendentes (..), rutas absolutas (/) o enlaces simbólicos (symlinks).
+  * **Sin archivos ocultos del sistema: evita incluir carpetas o metadatos ocultos como __MACOSX/ o .DS_Store al comprimir desde macOS o Linux:
+
+```bash
+# En Linux / macOS (tar.gz limpio)
+tar --exclude='.*' --exclude='__pycache__' -czf mi_plugin.tar.gz mi_plugin
+
+# En macOS (zip sin metadatos de Finder)
+zip -r mi_plugin.zip mi_plugin -x "*/.*" "__MACOSX/*" "*/__pycache__/*"
+```
+
+---
+
+## Características Principales
+
+* **Arquitectura Asíncrona de Alto Rendimiento:** Núcleo (`core/`) desarrollado sobre FastAPI y SQLAlchemy asíncrono con persistencia en PostgreSQL y caché distribuida/invalidación rápida con Redis.
+* **Constructores Visuales Integrados (Alpine.js + Tailwind CSS):**
+  * **Page Builder:** Editor visual por bloques y secciones tipo acordeón con vista previa en vivo (Escritorio / Móvil), reordenamiento Drag & Drop, selector multimedia y tipografías personalizadas (`/fonts/custom.css`).
+  * **Menu Builder (`content/plugins/menu_builder`):** Diseñador de navegación en estilo cápsula con soporte para Mega Menús multi-columna, vistas previas responsivas, reordenamiento Drag & Drop y 24 idiomas integrados.
+  * **Header & Footer Builder (`content/plugins/header_footer_builder`):** Personalización independiente de cabecera y pie de página con logotipos, enlaces, redes sociales y fondos multimedia (imagen/video).
+* **Sistema Extensible de Plugins (`content/plugins/`):** Carga dinámica, activación/desactivación en caliente y sistema de hooks (`wp_head`, `wp_footer`, `the_post_data`, entre otros).
+* **Motor de Temas (`content/themes/`):** Sistema de tokens CSS globales (`--pycms-*`), herencia de estilos, plantillas Jinja2 modulares (`base.html`, `index.html`, `page.html`, `single.html`) y soporte multi-sitio.
+* **Internacionalización Nativa (i18n):** Soporte multilingüe en el núcleo (`locales/`) y en plugins con detección y cambio dinámico de idioma (incluyendo lenguas internacionales e indígenas como náhuatl, maya yucateco, zapoteco, mixteco, tsotsil, tseltal, entre otras).
 
 ---
 

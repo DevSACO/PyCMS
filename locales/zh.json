@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 正在关闭 PyCMS...",
   "startup_msg": "🚀 正在启动 PyCMS...",
   "theme_active_badge": "已启用",
-  "theme_applied": "🎨 已应用活动主题：{slug}",
   "theme_author": "作者",
+  "theme_applied": "🎨 已应用活动主题：{slug}",
   "theme_btn_activate": "启用主题",
   "theme_in_use": "使用中",
   "theme_json_error": "读取“{slug}”中的 theme.json 出错：{error}",
@@ -183,5 +183,8 @@
   "themes_empty": "在 content/themes/ 中未找到主题。",
   "themes_title": "已安装主题",
   "type_page_badge": "页面 (Builder)",
-  "type_post_badge": "文章 (Editor.js)"
+  "type_post_badge": "文章 (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

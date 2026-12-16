@@ -32,16 +32,40 @@ class Translator:
             LOCALES_DIR.mkdir(parents=True, exist_ok=True)
             return
 
-        loaded: dict[str, frozendict[str, str]] = {}
+        raw_loaded: dict[str, dict[str, str]] = {}
         for lang_file in sorted(LOCALES_DIR.glob("*.json")):
             lang_code = lang_file.stem.lower()
             try:
                 data = json.loads(lang_file.read_text(encoding="utf-8"))
-                loaded[lang_code] = frozendict(data)
+                if isinstance(data, dict):
+                    raw_loaded.setdefault(lang_code, {}).update(data)
             except json.JSONDecodeError as e:
                 logger.error(f"Error al leer {lang_file.name}: {e}")
 
-        self.translations = frozendict(loaded)
+        # Cargar también traducciones incluidas en content/plugins/*/locales/*.json
+        plugins_dir = BASE_DIR / "content" / "plugins"
+        if plugins_dir.is_dir():
+            for plugin_locale_file in sorted(plugins_dir.glob("*/locales/*.json")):
+                lang_code = plugin_locale_file.stem.lower()
+                try:
+                    pdata = json.loads(plugin_locale_file.read_text(encoding="utf-8"))
+                    if isinstance(pdata, dict):
+                        raw_loaded.setdefault(lang_code, {}).update(pdata)
+                except json.JSONDecodeError as e:
+                    logger.error(f"Error al leer {plugin_locale_file}: {e}")
+
+        self.translations = frozendict(
+            {code: frozendict(entries) for code, entries in raw_loaded.items()}
+        )
+
+    def register_translations(self, lang_code: str, entries: dict[str, str]) -> None:
+        """Registra o actualiza claves de traducción reconstruyendo el frozendict inmutable."""
+        code = lang_code.lower()
+        merged_langs = {k: dict(v) for k, v in self.translations.items()}
+        merged_langs.setdefault(code, {}).update(entries)
+        self.translations = frozendict(
+            {k: frozendict(v) for k, v in merged_langs.items()}
+        )
 
     @property
     def available_languages(self) -> tuple[str, ...]:

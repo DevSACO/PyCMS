@@ -20,6 +20,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 THEMES_DIR = BASE_DIR / "content" / "themes"
 
 
+DEFAULT_THEME_TOKENS: dict[str, str] = {
+    "bg_page": "#ffffff",
+    "bg_surface": "#f8fafc",
+    "text_main": "#0f172a",
+    "text_muted": "#475569",
+    "accent": "#2563eb",
+    "accent_hover": "#1d4ed8",
+    "border": "#e2e8f0",
+    "border_strong": "#cbd5e1",
+    "radius": "8px",
+    "font_family": 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+    "admin_sidebar_bg": "#1d2327",
+    "admin_topbar_bg": "#1d2327",
+    "admin_text_light": "#f0f0f1",
+    "admin_hover": "#2c3338",
+}
+
 @dataclass(slots=True, kw_only=True)
 class ThemeInfo:
     slug: str
@@ -31,6 +48,7 @@ class ThemeInfo:
     folder_path: Path
     external_css: list[str] = field(default_factory=list)
     internal_css: list[str] = field(default_factory=list)
+    tokens: dict[str, str] = field(default_factory=dict)
 
 
 class ThemeManager:
@@ -87,6 +105,7 @@ class ThemeManager:
                 folder_path=folder,
                 external_css=styles.get("external", []),
                 internal_css=styles.get("internal", []),
+                tokens=data.get("tokens", {}) or {},
             )
 
         logger.info(_("themes_discovered", count=len(self._registry)))
@@ -202,21 +221,44 @@ class ThemeManager:
 </style>"""
 
     def render_theme_styles(self) -> str:
-        """Genera las etiquetas <link> de CSS externos e internos para wp_head."""
+        """Genera variables CSS del tema activo, fuentes personalizadas y hojas de estilo para wp_head."""
         theme = self._registry.get(self.active_theme_slug)
-        if not theme:
-            return ""
+        t = self.get_active_theme_tokens()
 
-        tags: list[str] = []
+        tags: list[str] = [
+            f"""<style id="pycms-frontend-theme-tokens">
+    :root {{
+        --pycms-bg-page: {t["bg_page"]};
+        --pycms-bg-surface: {t["bg_surface"]};
+        --pycms-text-main: {t["text_main"]};
+        --pycms-text-muted: {t["text_muted"]};
+        --pycms-accent: {t["accent"]};
+        --pycms-accent-hover: {t["accent_hover"]};
+        --pycms-border: {t["border"]};
+        --pycms-border-strong: {t["border_strong"]};
+        --pycms-radius: {t["radius"]};
+        --pycms-font-family: {t["font_family"]};
+    }}
+    body:has([data-pycms-menu="capsule"]) main {{
+        padding-top: 5.25rem;
+    }}
+    body:has([data-pycms-menu="capsule"]) main > section:first-child:has(.min-h-screen),
+    body:has([data-pycms-menu="capsule"]) main > div:first-child:has(.min-h-screen) {{
+        margin-top: -5.25rem;
+    }}
+</style>""",
+            '<link rel="stylesheet" href="/fonts/custom.css">',
+        ]
 
-        # 1. CSS Externos (CDNs, Google Fonts, etc.)
-        for url in theme.external_css:
-            tags.append(f'<link rel="stylesheet" href="{url}">')
+        if theme:
+            # 1. CSS Externos (CDNs, Google Fonts, etc.)
+            for url in theme.external_css:
+                tags.append(f'<link rel="stylesheet" href="{url}">')
 
-        # 2. CSS Internos del tema activo
-        for css_file in theme.internal_css:
-            url = self.get_asset_url(css_file)
-            tags.append(f'<link rel="stylesheet" href="{url}">')
+            # 2. CSS Internos del tema activo
+            for css_file in theme.internal_css:
+                url = self.get_asset_url(css_file)
+                tags.append(f'<link rel="stylesheet" href="{url}">')
 
         return "\n    ".join(tags)
 
@@ -252,6 +294,58 @@ class ThemeManager:
     def list_themes(self) -> list[ThemeInfo]:
         self.discover_themes()
         return list(self._registry.values())
+
+    def get_theme_tokens(self, theme_slug: str | None = None) -> dict[str, str]:
+        """Resuelve los tokens del tema combinando: default -> padre -> tema activo."""
+        if not self._registry:
+            self.discover_themes()
+
+        slug = theme_slug or self.active_theme_slug or "default"
+        merged = dict(DEFAULT_THEME_TOKENS)
+
+        # 1. Tokens del tema default
+        default_theme = self._registry.get("default")
+        if default_theme:
+            merged.update(default_theme.tokens)
+
+        # 2. Tokens del tema padre (si aplica)
+        active_theme = self._registry.get(slug)
+        if active_theme and active_theme.parent:
+            parent_theme = self._registry.get(active_theme.parent)
+            if parent_theme:
+                merged.update(parent_theme.tokens)
+
+        # 3. Tokens propios del tema activo
+        if active_theme:
+            merged.update(active_theme.tokens)
+
+        merged["slug"] = slug
+        return merged
+
+    def get_active_theme_tokens(self) -> dict[str, str]:
+        return self.get_theme_tokens(self.active_theme_slug)
+
+    def render_admin_theme_vars(self) -> str:
+        """Genera el bloque <style> :root con variables --admin-* para el panel /admin."""
+        t = self.get_active_theme_tokens()
+        return f"""<style id="pycms-admin-theme-tokens">
+    :root {{
+      --admin-bg-page: {t["bg_page"]};
+      --admin-bg-surface: {t["bg_surface"]};
+      --admin-text-main: {t["text_main"]};
+      --admin-text-muted: {t["text_muted"]};
+      --admin-accent: {t["accent"]};
+      --admin-accent-hover: {t["accent_hover"]};
+      --admin-border: {t["border"]};
+      --admin-border-strong: {t["border_strong"]};
+      --admin-radius: {t["radius"]};
+      --admin-font: {t["font_family"]};
+      --wp-sidebar-bg: {t["admin_sidebar_bg"]};
+      --wp-topbar-bg: {t["admin_topbar_bg"]};
+      --wp-text-light: {t["admin_text_light"]};
+      --wp-hover: {t["admin_hover"]};
+    }}
+    </style>"""
 
 
 # Instancia global

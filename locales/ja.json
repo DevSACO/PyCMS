@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 PyCMS を停止しています...",
   "startup_msg": "🚀 PyCMS を起動しています...",
   "theme_active_badge": "有効",
-  "theme_applied": "🎨 有効なテーマを適用しました：{slug}",
   "theme_author": "作成者",
+  "theme_applied": "🎨 有効なテーマを適用しました：{slug}",
   "theme_btn_activate": "テーマを有効化",
   "theme_in_use": "使用中",
   "theme_json_error": "「{slug}」の theme.json 読み込みエラー：{error}",
@@ -183,5 +183,8 @@
   "themes_empty": "content/themes/ にテーマが見つかりません。",
   "themes_title": "インストール済みテーマ",
   "type_page_badge": "ページ (Builder)",
-  "type_post_badge": "投稿 (Editor.js)"
+  "type_post_badge": "投稿 (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }

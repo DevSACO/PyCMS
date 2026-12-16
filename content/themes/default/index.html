@@ -3,14 +3,17 @@
 {% block title %}{{ post.title }} | PyCMS{% endblock %}
 
 {% block body %}
+{% if '<header' not in (post.content or '') and 'data-pycms-menu' not in (post.content or '') %}
 <header class="site-header">
     <div class="pycms-container">
         <p class="post-title"><a href="/">Mi PyCMS</a></p>
     </div>
 </header>
+{% endif %}
 
 <main class="site-main pycms-container">
     <article>
+        {% if 'data-pycms-hf-header' not in (post.content or '') and 'data-pycms-menu' not in (post.content or '') %}
         <header class="pycms-post-header">
             <h1>{{ post.title }}</h1>
             <div class="pycms-meta">
@@ -28,6 +31,7 @@
                 {% endif %}
             </div>
         </header>
+        {% endif %}
 
         <div class="pycms-content">
             {{ post.content | safe }}

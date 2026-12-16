@@ -1,0 +1,8 @@
+{
+  "name": "Page Builder Pro",
+  "slug": "page_builder",
+  "version": "1.0.0",
+  "description": "Constructor visual de páginas tipo landing con Alpine.js y Tailwind CSS.",
+  "author": "PyCMS",
+  "active": true
+}

@@ -171,8 +171,8 @@
   "shutdown_msg": "🛑 Остановка PyCMS...",
   "startup_msg": "🚀 Запуск PyCMS...",
   "theme_active_badge": "Активна",
-  "theme_applied": "🎨 Применена активная тема: {slug}",
   "theme_author": "Автор",
+  "theme_applied": "🎨 Применена активная тема: {slug}",
   "theme_btn_activate": "Активировать тему",
   "theme_in_use": "Используется",
   "theme_json_error": "Ошибка чтения theme.json в '{slug}': {error}",
@@ -183,5 +183,8 @@
   "themes_empty": "Темы в content/themes/ не найдены.",
   "themes_title": "Установленные темы",
   "type_page_badge": "Страница (Builder)",
-  "type_post_badge": "Запись (Editor.js)"
+  "type_post_badge": "Запись (Editor.js)",
+  "menu_create": "Create",
+  "menu_tools": "Tools",
+  "menu_plugins": "Plugins"
 }
