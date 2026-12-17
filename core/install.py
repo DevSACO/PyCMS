@@ -95,6 +95,97 @@ async def ensure_initial_home() -> None:
         logger.info(_("log_home_created"))
 
 
+async def ensure_initial_404() -> None:
+    """Crea la página '404' por defecto con Navbar, Hero y Footer editable en Page Builder."""
+    async with AsyncSessionLocal() as session:
+        existing = await session.scalar(select(Post).where(Post.slug == "404"))
+        if existing:
+            return
+
+        html_404 = """
+<header data-pycms-default-navbar class="w-full border-b border-slate-800/80 bg-slate-900/90 text-white px-6 h-16 flex items-center justify-between">
+    <a href="/" class="font-extrabold text-lg tracking-tight text-white">PyCMS</a>
+    <nav class="flex items-center gap-6 text-sm text-slate-300">
+        <a href="/" class="hover:text-white transition-colors">Inicio</a>
+    </nav>
+    <a href="/admin" class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors">Admin</a>
+</header>
+<section class="bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 text-white py-28 px-6">
+    <div class="max-w-4xl mx-auto text-center space-y-6">
+        <span class="inline-block px-3 py-1 rounded-full bg-white/10 text-xs font-semibold tracking-wider uppercase">
+            Error 404
+        </span>
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight">404</h1>
+        <p class="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto">
+            La página que buscas no existe o fue movida. Puedes regresar al inicio.
+        </p>
+        <div class="pt-2">
+            <a href="/" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-colors">
+                Volver al inicio
+            </a>
+        </div>
+    </div>
+</section>
+<footer data-pycms-default-footer class="w-full border-t border-slate-800/80 bg-slate-950 text-slate-400 py-8 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+        <span class="font-semibold text-slate-200">PyCMS</span>
+        <span>Todos los derechos reservados.</span>
+    </div>
+</footer>
+""".strip()
+
+        page_404 = Post(
+            slug="404",
+            title="Página no encontrada (404)",
+            content=html_404,
+            post_type="page",
+            status="publish",
+            meta={
+                "autor": "PyCMS",
+                "blocks": {
+                    "builder": "alpine-tailwind",
+                    "accent": "blue",
+                    "sections": [
+                        {
+                            "id": "default-404-navbar",
+                            "type": "navbar",
+                            "data": {
+                                "brand": "PyCMS",
+                                "links": [{"label": "Inicio", "url": "/"}],
+                                "ctaText": "Admin",
+                                "ctaUrl": "/admin",
+                            },
+                        },
+                        {
+                            "id": "default-404-hero",
+                            "type": "hero",
+                            "data": {
+                                "heading": "404 — Página no encontrada",
+                                "subheading": "La página que buscas no existe o fue movida. Puedes regresar al inicio.",
+                                "btnText": "Volver al inicio",
+                                "btnUrl": "/",
+                                "bgImage": "",
+                                "theme": "gradient",
+                                "animate": True,
+                            },
+                        },
+                        {
+                            "id": "default-404-footer",
+                            "type": "footer",
+                            "data": {
+                                "brand": "PyCMS",
+                                "copyright": "Todos los derechos reservados.",
+                            },
+                        },
+                    ],
+                },
+            },
+        )
+        session.add(page_404)
+        await session.commit()
+
+
+
 def render_install_banner() -> str:
     """Inyecta el botón flotante en wp_footer en el idioma de la petición actual."""
     if _is_installed:
@@ -114,6 +205,7 @@ def render_install_banner() -> str:
 async def init_installer() -> None:
     """Se llama una sola vez en el lifespan de __main__.py."""
     await ensure_initial_home()
+    await ensure_initial_404()
     installed = await check_installation_state()
     if not installed:
         hooks.add_action("wp_footer", render_install_banner, priority=1)
@@ -302,3 +394,71 @@ async def ensure_default_404_page() -> None:
         )
     except Exception:
         pass
+
+
+# [PATCH-STRUCT-NHSF]
+async def ensure_home_and_404_structure() -> None:
+    """Garantiza que las páginas 'home' y '404' tengan navbar, hero, spacer y footer."""
+    from sqlalchemy.orm.attributes import flag_modified
+
+    async with AsyncSessionLocal() as session:
+        for slug in ("home", "404"):
+            page = await session.scalar(select(Post).where(Post.slug == slug))
+            if not page:
+                continue
+            meta = dict(getattr(page, "meta", None) or {})
+            blocks = dict(meta.get("blocks") or {"builder": "alpine-tailwind", "accent": "blue", "sections": []})
+            sections = list(blocks.get("sections") or [])
+            types = [s.get("type") for s in sections if isinstance(s, dict)]
+            changed = False
+
+            if "navbar" not in types:
+                sections.insert(0, {
+                    "id": f"default-{slug}-navbar",
+                    "type": "navbar",
+                    "data": {
+                        "brand": "PyCMS",
+                        "links": [
+                            {"label": "Inicio", "url": "/"},
+                            {"label": "Blog", "url": "/blog"},
+                            {"label": "Contacto", "url": "#contacto"},
+                        ],
+                        "ctaText": "Admin",
+                        "ctaUrl": "/admin",
+                    },
+                })
+                changed = True
+
+            if "footer" not in types:
+                sections.append({
+                    "id": f"default-{slug}-footer",
+                    "type": "footer",
+                    "data": {
+                        "brand": "PyCMS",
+                        "copyright": "Todos los derechos reservados.",
+                    },
+                })
+                changed = True
+
+            types = [s.get("type") for s in sections if isinstance(s, dict)]
+            if "spacer" not in types:
+                footer_idx = next(
+                    (i for i, s in enumerate(sections) if isinstance(s, dict) and s.get("type") == "footer"),
+                    len(sections),
+                )
+                sections.insert(footer_idx, {
+                    "id": f"default-{slug}-spacer",
+                    "type": "spacer",
+                    "data": {"height": 64},
+                })
+                changed = True
+
+            if changed:
+                blocks["sections"] = sections
+                meta["blocks"] = blocks
+                page.meta = meta
+                try:
+                    flag_modified(page, "meta")
+                except Exception:
+                    pass
+                await session.commit()

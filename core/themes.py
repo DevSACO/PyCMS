@@ -239,12 +239,17 @@ class ThemeManager:
         --pycms-radius: {t["radius"]};
         --pycms-font-family: {t["font_family"]};
     }}
-    body:has([data-pycms-menu="capsule"]) main {{
-        padding-top: 5.25rem;
+    /* pycms-capsule-float-fix */
+    /* En entradas de blog (single.html), reservamos espacio para que la cápsula no tape el título */
+    body:has([data-pycms-menu="capsule"]) main.pycms-single-shell {{
+        padding-top: 5.5rem;
     }}
-    body:has([data-pycms-menu="capsule"]) main > section:first-child:has(.min-h-screen),
-    body:has([data-pycms-menu="capsule"]) main > div:first-child:has(.min-h-screen) {{
-        margin-top: -5.25rem;
+    /* En páginas (page.html), el menú flota directamente sobre el hero sin franja blanca */
+    body:has([data-pycms-menu="capsule"]) main:not(.pycms-single-shell) {{
+        padding-top: 0 !important;
+    }}
+    [data-pycms-menu="capsule"] {{
+        background: transparent !important;
     }}
 </style>""",
             '<link rel="stylesheet" href="/fonts/custom.css">',
