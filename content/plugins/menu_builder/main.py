@@ -439,7 +439,7 @@ def _hex_to_rgb(hex_color: str, fallback: tuple[int, int, int] = (22, 23, 24)) -
 
 def _resolve_menu_theme_defaults(cfg: dict[str, Any]) -> tuple[str, str, str]:
     tokens = theme_manager.get_active_theme_tokens() if hasattr(theme_manager, "get_active_theme_tokens") else {}
-    default_bg = tokens.get("code_bg") or tokens.get("bg_surface") or "#161718"
+    default_bg = tokens.get("bg_surface") or tokens.get("bg_page") or "#161718"
     default_fg = tokens.get("code_fg") or tokens.get("text_main") or "#f3f4f6"
     default_font = tokens.get("font_family") or ""
 
@@ -511,12 +511,12 @@ def render_capsule_menu(cfg: dict[str, Any]) -> str:
     cta_url = html.escape(str(cfg.get("ctaUrl") or "#").strip(), quote=True)
     cta_target = ' target="_blank" rel="noopener"' if cfg.get("ctaNewTab") else ""
     cta_desktop = (
-        f'<a href="{cta_url}"{cta_target} class="px-5 py-2 rounded-full text-xs md:text-sm font-medium border border-white/30 hover:border-white/75 text-inherit transition whitespace-nowrap">{cta_text}</a>'
+        f'<a href="{cta_url}"{cta_target} class="px-5 py-2 rounded-full text-xs md:text-sm font-medium border border-current/25 hover:border-white/75 text-inherit transition whitespace-nowrap">{cta_text}</a>'
         if cta_text
         else ""
     )
     cta_mobile = (
-        f'<a href="{cta_url}"{cta_target} class="mt-2 block w-full text-center px-4 py-2.5 rounded-full text-sm font-medium border border-white/30 hover:border-white/75 text-inherit transition">{cta_text}</a>'
+        f'<a href="{cta_url}"{cta_target} class="mt-2 block w-full text-center px-4 py-2.5 rounded-full text-sm font-medium border border-current/25 hover:border-white/75 text-inherit transition">{cta_text}</a>'
         if cta_text
         else ""
     )
@@ -641,7 +641,7 @@ def render_capsule_menu(cfg: dict[str, Any]) -> str:
                 f'x-transition:leave-start="pycms-mega-leave-start" '
                 f'x-transition:leave-end="pycms-mega-leave-end" '
                 f'style="{surface_style}" '
-                f'class="pycms-mega-panel mt-2.5 rounded-3xl border border-white/15 shadow-2xl p-6 md:p-8">'
+                f'class="pycms-mega-panel mt-2.5 rounded-3xl border border-current/15 shadow-2xl p-6 md:p-8">'
                 f'<div class="relative z-10 grid {grid_cls} gap-6 md:gap-8">{"".join(col_blocks)}</div>'
                 f'<div class="relative z-10">{socials_html}</div>'
                 f'</div>'
@@ -728,7 +728,7 @@ def render_capsule_menu(cfg: dict[str, Any]) -> str:
         class="fixed top-0 left-0 right-0 w-full max-w-full z-40 px-3 md:px-6 pt-3 pb-2 pointer-events-none box-border">
   <div class="w-full max-w-6xl mx-auto pointer-events-auto min-w-0">
     <div style="{surface_style}"
-         class="w-full min-w-0 rounded-full border border-white/15 shadow-xl px-4 md:px-7 h-14 md:h-16 flex items-center justify-between gap-3">
+         class="w-full min-w-0 rounded-full border border-current/15 shadow-xl px-4 md:px-7 h-14 md:h-16 flex items-center justify-between gap-3">
       <a href="/" @click="openIdx = null" class="flex items-center gap-2 text-inherit shrink-0">{brand_html}</a>
       <nav class="hidden md:flex items-center gap-5 lg:gap-7 overflow-x-auto no-scrollbar">{"".join(nav_buttons_html)}</nav>
       <div class="hidden md:flex items-center shrink-0">{cta_desktop}</div>
@@ -741,7 +741,7 @@ def render_capsule_menu(cfg: dict[str, Any]) -> str:
 
     <div x-show="mobileOpen" x-collapse
          style="{surface_style}"
-         class="md:hidden mt-2 rounded-3xl border border-white/15 shadow-2xl p-5 space-y-1">
+         class="md:hidden mt-2 rounded-3xl border border-current/15 shadow-2xl p-5 space-y-1">
       {"".join(mobile_items_html)}
       {cta_mobile}
     </div>
@@ -918,12 +918,11 @@ def register_routes(app: FastAPI) -> None:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{page_title} | PyCMS</title>
   <link rel="stylesheet" href="/admin/static/admin.css">
-  <link rel="stylesheet" href="/admin/static/builder_theme.css?v=3">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="/fonts/custom.css">
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link rel="stylesheet" href="/admin/static/tailwind.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
     <style>
@@ -1427,7 +1426,7 @@ def register_routes(app: FastAPI) -> None:
       <div :style="viewport === 'mobile' ? 'max-width:410px;margin:0 auto;' : 'width:100%;'" class="min-h-[540px] rounded-2xl border border-sky-200/90 p-4 md:p-6">
         <div class="max-w-6xl mx-auto" x-data="{{ activePreviewIdx: 0, mobilePreviewOpen: false }}">
                 <div :style="surfaceStyle()"
-                     class="rounded-full border border-white/15 shadow-xl px-5 md:px-7 h-14 md:h-16 flex items-center justify-between gap-4">
+                     class="rounded-full border border-current/15 shadow-xl px-5 md:px-7 h-14 md:h-16 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-2 shrink-0">
                         <template x-if="cfg.logoUrl">
                             <img :src="cfg.logoUrl" :alt="cfg.brand || 'PyCMS'" :style="`height:${{cfg.logoHeight || 28}}px`" class="w-auto object-contain">
@@ -1448,14 +1447,14 @@ def register_routes(app: FastAPI) -> None:
                             </button>
                         </template>
                     </nav>
-                    <span x-show="cfg.ctaText && viewport === 'desktop'" class="px-4 py-1.5 rounded-full text-xs md:text-sm font-medium border border-white/30 whitespace-nowrap" x-text="cfg.ctaText"></span>
+                    <span x-show="cfg.ctaText && viewport === 'desktop'" class="px-4 py-1.5 rounded-full text-xs md:text-sm font-medium border border-current/25 whitespace-nowrap" x-text="cfg.ctaText"></span>
                     <button type="button" x-show="viewport === 'mobile'" @click="mobilePreviewOpen = !mobilePreviewOpen"
                             class="p-2 rounded-full border border-white/20 text-sm text-inherit">☰</button>
                 </div>
 
                 <div x-show="viewport === 'mobile' && mobilePreviewOpen" x-collapse
                      :style="surfaceStyle()"
-                     class="mt-2 rounded-3xl border border-white/15 shadow-2xl p-5 space-y-1">
+                     class="mt-2 rounded-3xl border border-current/15 shadow-2xl p-5 space-y-1">
                     <template x-for="(it, idx) in cfg.items" :key="'mob-' + idx">
                         <div class="border-b border-white/10 pb-2">
                             <div class="py-1.5 text-sm font-semibold" x-text="it.label"></div>
@@ -1468,7 +1467,7 @@ def register_routes(app: FastAPI) -> None:
                             </template>
                         </div>
                     </template>
-                    <div x-show="cfg.ctaText" class="mt-2 block w-full text-center px-4 py-2.5 rounded-full text-sm font-medium border border-white/30" x-text="cfg.ctaText"></div>
+                    <div x-show="cfg.ctaText" class="mt-2 block w-full text-center px-4 py-2.5 rounded-full text-sm font-medium border border-current/25" x-text="cfg.ctaText"></div>
                 </div>
 
           <template x-for="(it, idx) in cfg.items" :key="'panel-' + idx">
@@ -1480,7 +1479,7 @@ def register_routes(app: FastAPI) -> None:
                  x-transition:leave-start="pycms-mega-leave-start"
                  x-transition:leave-end="pycms-mega-leave-end"
                  :style="surfaceStyle()"
-                 class="preview-mega-panel mt-2.5 rounded-3xl border border-white/15 shadow-2xl p-6 md:p-8">
+                 class="preview-mega-panel mt-2.5 rounded-3xl border border-current/15 shadow-2xl p-6 md:p-8">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <template x-for="(col, cIdx) in (it.columns || [])" :key="cIdx">
                   <div class="space-y-2.5">
@@ -1560,6 +1559,8 @@ def register_routes(app: FastAPI) -> None:
             return {{
                 viewport: "desktop",
                 activeItemIdx: 0,
+                dragItemIdx: null,
+                dragOverItemIdx: null,
                 themeTokens: tokens,
                 socialCatalog: catalog,
                 i18n: i18n,

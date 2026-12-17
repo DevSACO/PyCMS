@@ -381,7 +381,7 @@ def _build_style_attr(d: dict[str, Any], extra: str = "") -> str:
 
     if theme_mode == "inherit":
         if not bg_color:
-            bg_color = str(tokens.get("code_bg") or tokens.get("bg_surface") or "#020617").strip()
+            bg_color = str(tokens.get("bg_surface") or tokens.get("bg_page") or "#020617").strip()
         if not text_color:
             text_color = str(tokens.get("code_fg") or tokens.get("text_main") or "#f8fafc").strip()
 
@@ -733,12 +733,11 @@ def register_routes(app: FastAPI) -> None:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{t["hf_doc_title"]}</title>
   <link rel="stylesheet" href="{static_url('/admin/static/admin.css')}">
-  <link rel="stylesheet" href="{static_url('/admin/static/builder_theme.css')}">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lato:wght@300;400;700;900&family=Libre+Baskerville:wght@400;700&family=Lora:wght@400;600;700&family=Merriweather:wght@300;400;700&family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700&family=Open+Sans:wght@400;600;700&family=Oswald:wght@400;600;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;600;700&family=Roboto:wght@300;400;500;700&family=Source+Sans+3:wght@400;600;700&family=Ubuntu:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="/fonts/custom.css">
-  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link rel="stylesheet" href="/admin/static/tailwind.css">
   <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/collapse@3.14.8/dist/cdn.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
   <style>

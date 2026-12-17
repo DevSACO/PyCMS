@@ -19,7 +19,7 @@ services:
         condition: service_healthy
 
   db:
-    image: postgres:17-alpine
+    image: postgres:latest
     container_name: pycms_db
     restart: unless-stopped
     environment:
@@ -35,7 +35,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: redis:latest
     container_name: pycms_redis
     restart: unless-stopped
     healthcheck:

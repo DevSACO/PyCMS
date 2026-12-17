@@ -1,3 +1,12 @@
+# Release v0.2612.16.0
+
+**Fecha de liberación:** 2026-12-16  
+**Estado:** Stable
+
+### Resumen del lanzamiento
+La versión **`0.2612.16.0`** estabiliza la estructura de PyCMS y añade la funcion modular por plugins
+
+
 # Release v0.2612.09.0-rc
 
 **Fecha de liberación:** 2026-12-09  

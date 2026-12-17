@@ -39,3 +39,6 @@ logs/
 *.mkv
 *.mp4
 *.webm
+
+# Respaldos
+.backups/

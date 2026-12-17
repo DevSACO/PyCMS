@@ -218,7 +218,49 @@ class ThemeManager:
     transform: none !important;
   }
 }
-</style>"""
+    /* pycms-hf-global-v2 */
+    [data-pycms-global="header"],
+    [data-pycms-global="footer"],
+    [data-pycms-hf-header],
+    [data-pycms-hf-footer] {{
+        width: 100% !important;
+        max-width: none !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+    }}
+    body:has([data-pycms-global="header"]) .pycms-single-shell,
+    body:has([data-pycms-hf-header]) .pycms-single-shell {{
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }}
+    body:has([data-pycms-global="header"]) .pycms-single-shell > article,
+    body:has([data-pycms-hf-header]) .pycms-single-shell > article {{
+        flex: 1 0 auto;
+        width: 100%;
+    }}
+</style>
+<script id="pycms-hf-layout-relocator">
+(function () {{
+    function relocateHF() {{
+        const main = document.querySelector("main.pycms-single-shell");
+        if (!main) return;
+        const header = main.querySelector('[data-pycms-global="header"], [data-pycms-hf-header]');
+        const footer = main.querySelector('[data-pycms-global="footer"], [data-pycms-hf-footer]');
+        if (header && header.parentElement !== document.body) {{
+            document.body.insertBefore(header, main);
+        }}
+        if (footer && footer.parentElement !== document.body) {{
+            main.insertAdjacentElement("afterend", footer);
+        }}
+    }}
+    if (document.readyState === "loading") {{
+        document.addEventListener("DOMContentLoaded", relocateHF);
+    }} else {{
+        relocateHF();
+    }}
+}})();
+</script>"""
 
     def render_theme_styles(self) -> str:
         """Genera variables CSS del tema activo, fuentes personalizadas y hojas de estilo para wp_head."""
